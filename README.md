@@ -40,7 +40,7 @@ Günümüzde dijital bankacılık ve online alışverişlerin artmasıyla birlik
 ---
 
 ## 🎯 Proje Amacı
-Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olmadığını makine öğrenmesi algoritmaları kullanarak otomatik olarak tespit edebilen, güvenilir ve modüler bir yazılım altyapısı geliştirmektir. Projede Logistic Regression, Decision Tree ve Random Forest Regression yöntemleri kullanılarak modellerin başarımları karşılaştırılacaktır.
+Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olmadığını makine öğrenmesi algoritmaları kullanarak otomatik olarak tespit edebilen, güvenilir ve modüler bir yazılım altyapısı geliştirmektir. Projede Logistic Regression, Decision Tree ve Random Forest yöntemleri kullanılarak modellerin başarımları karşılaştırılacaktır.
 
 ---
 
@@ -55,14 +55,14 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
 
 * ✅ Modellerin her biriyle uygulamalar yapılıp performanslarının ve başarı oranlarının karşılaştırılması, raporlanması
 
-* ✅ Modüler bir yazılım mimarisi (src/, notebooks/, data/) oluşturulması
+* ✅ Modüler bir yazılım mimarisi (src/, scripts/, data/) oluşturulması
 
 ---
 
 ## 🚫 Kapsam Dışı
 * ❌ Derin öğrenme (Deep Learning / Neural Networks) veya XGBoost, LightGBM gibi ileri düzey topluluk (ensemble) algoritmalarının bu aşamada projeye dahil edilmesi
 
-* ❌ Gerçek zamanlı canlı bir API entegrasyonunun yapılması
+* ❌ Banka sistemleriyle gerçek zamanlı entegrasyon yapılması
 
 ---
 
@@ -178,7 +178,7 @@ Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/ma
 
 ## 📚 Literatür
 
-🔗 **Makale Bağlantısı:** [Denetimli Makine Öğrenmesi ile Kredi Kartı Sahteciliği Tespiti (PDF)](https://dergipark.org.tr/tr/pub/iuipad/article/1433315)
+🔗 **Makale Bağlantısı:** [Denetimli Makine Öğrenmesi Yöntemleri ile Kredi Kartı Sahteciliğini Tahmin Etme: Karşılaştırmalı Analiz (PDF)](https://dergipark.org.tr/tr/pub/iuipad/article/1433315)
 
 * 📝 **Kısa Özet:** Bu çalışmada, bir kamu bankasına ait 13.050 gerçek kredi kartı işlemi incelenmiş; Python kullanılarak Lojistik Regresyon, Karar Ağaçları, Rassal Orman ve Gradyan Güçlendirme algoritmaları test edilmiştir. Çalışma sonucunda Karar Ağacı algoritmasının %93.1 doğruluk oranıyla en az hatalı tahmini yapan model olduğu kanıtlanmıştır.
 
