@@ -45,6 +45,56 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
   
 
 
+## Kurulum ve Çalıştırma
+
+**Gereksinimler:** Python 3.11 ve Git
+
+### 1. Projeyi indirin
+```bash
+git clone https://github.com/kerem-vi/Credit-Card-Fraud-Detection.git
+cd Credit-Card-Fraud-Detection
+```
+
+### 2. Sanal ortam oluşturun
+macOS / Linux:
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+```
+Windows (PowerShell):
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Bağımlılıkları kurun ve uygulamayı başlatın
+```bash
+pip install -r requirements.txt
+python app.py
+```
+Tarayıcıda http://127.0.0.1:5000 adresini açın. Eğitilmiş model repoda bulunduğu için veri setini indirmeniz gerekmez.
+
+### Modeli yeniden eğitme (isteğe bağlı)
+Kaggle'dan indirdiğiniz `creditcard.csv` dosyasını `data/` klasörüne koyun:
+```bash
+python -m scripts.train
+```
+
+### Docker ile çalıştırma (isteğe bağlı)
+```bash
+docker build -t fraud-detection .
+docker run --rm -p 10000:10000 fraud-detection
+```
+Adres: http://localhost:10000
+
+### API örneği
+```bash
+curl -X POST http://127.0.0.1:5000/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{"Time": 1200, "Amount": 149.99}'
+```
+
+
 ## Proje Diyagramları ve Uygulama İşleyişi
 [📄 Proje Use Case Diyagramı (PDF)](ProjeUseCaseDiyagrami.pdf)
 
