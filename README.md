@@ -7,8 +7,23 @@
   <img src="https://img.shields.io/badge/Docker-destekli-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker destekli">
 </p>
 
+<p align="center">
+  Kredi kartı işlemlerini üç makine öğrenmesi modeliyle değerlendiren ve şüpheli olanları işaretleyen web uygulaması
+</p>
+
+<p align="center">
+  <a href="https://credit-card-fraud-detection-gtyp.onrender.com"><b>🌐 Canlı site</b></a> ·
+  <a href="rapor/makale.pdf"><b>📄 Makale</b></a> ·
+  <a href="#-kurulum-ve-çalıştırma"><b>🚀 Kurulum</b></a>
+</p>
+
+<p align="center">
+  <img src="ProjeArayuzu.png" alt="FraudGuard arayüzü: tahmin sonucu, üç modelin kararı ve model performansları" width="850">
+</p>
+
 ## 📑 İçindekiler
 
+- [✨ Özellikler](#-özellikler)
 - [🚨 Problem](#-problem)
 - [👥 Hedef Kullanıcı](#-hedef-kullanıcı)
 - [🎯 Proje Amacı](#-proje-amacı)
@@ -17,11 +32,22 @@
 - [📊 Veri Seti](#-veri-seti)
 - [📈 Model Performansları](#-model-performansları)
 - [🚀 Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
+- [🔌 API](#-api)
+- [🧪 Testler](#-testler)
+- [🗂 Klasör Yapısı](#-klasör-yapısı)
 - [📄 Proje Raporu](#-proje-raporu)
 - [📐 Proje Diyagramları ve Uygulama İşleyişi](#-proje-diyagramları-ve-uygulama-i̇şleyişi)
 - [📚 Literatür](#-literatür)
 - [🤝 Ekip ve Roller](#-ekip-ve-roller)
-- [💻 Proje Arayüz](#-proje-arayüz)
+
+---
+
+## ✨ Özellikler
+* **Üç modelin kararı:** Logistic Regression, Decision Tree ve Random Forest sonuçları yan yana gösterilir; nihai kararı Random Forest verir.
+* **Karar eşiği ayarı:** Eşik değiştirildiğinde yakalanan dolandırıcılık ve yanlış alarm sayılarının nasıl değiştiği görülür.
+* **Hazır örnekler:** Modelin eğitimde görmediği gerçek işlemler tek tıkla denenir.
+* **Kendi değerleriniz:** Değerler elle girilebilir veya veri setinden kopyalanan bir satır yapıştırılabilir.
+* **REST API:** Aynı tahmin hizmetine JSON ile erişilebilir.
 
 ---
 
@@ -40,7 +66,7 @@ Günümüzde dijital bankacılık ve online alışverişlerin artmasıyla birlik
 ---
 
 ## 🎯 Proje Amacı
-Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olmadığını makine öğrenmesi algoritmaları kullanarak otomatik olarak tespit edebilen, güvenilir ve modüler bir yazılım altyapısı geliştirmektir. Projede Logistic Regression, Decision Tree ve Random Forest yöntemleri kullanılarak modellerin başarımları karşılaştırılacaktır.
+Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olmadığını makine öğrenmesi algoritmaları kullanarak otomatik olarak tespit edebilen, güvenilir ve modüler bir yazılım altyapısı geliştirmektir. Projede Logistic Regression, Decision Tree ve Random Forest yöntemleri kullanılarak modellerin başarımları karşılaştırılmıştır.
 
 ---
 
@@ -68,6 +94,15 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
 
 ## 📊 Veri Seti
 * [Kaggle Credit Card Fraud Detection Dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
+
+Veri seti, Avrupalı kart sahiplerinin Eylül 2013'te iki gün içinde yaptığı 284.807 işlemi içerir. Bunların yalnızca 492'si (%0,17) dolandırıcılıktır.
+
+| Sütun | Anlamı |
+|:---|:---|
+| `Time` | Veri setindeki ilk işlemden itibaren geçen süre (saniye) |
+| `V1`–`V28` | Gizlilik nedeniyle PCA ile dönüştürülmüş özellikler |
+| `Amount` | İşlem tutarı |
+| `Class` | Hedef değişken: 0 normal, 1 dolandırıcılık |
 
 ---
 
@@ -143,11 +178,69 @@ docker run --rm -p 10000:10000 fraud-detection
 ```
 Adres: http://localhost:10000
 
-### 🔌 API örneği
+---
+
+## 🔌 API
+
+| Adres | Yöntem | Görevi |
+|:---|:---:|:---|
+| `/api/predict` | POST | İşlemi değerlendirir |
+| `/api/health` | GET | Servisin ve modelin hazır olup olmadığını bildirir |
+
 ```bash
 curl -X POST http://127.0.0.1:5000/api/predict \
   -H "Content-Type: application/json" \
   -d '{"Time": 1200, "Amount": 149.99}'
+```
+
+Örnek yanıt (olasılıklar yüzde cinsindendir):
+```json
+{
+  "is_fraud": false,
+  "label": "Normal işlem",
+  "probability": 0.0,
+  "models": {
+    "logistic_regression": { "is_fraud": false, "probability": 6.29 },
+    "decision_tree": { "is_fraud": false, "probability": 0.0 },
+    "random_forest": { "is_fraud": false, "probability": 0.0 }
+  }
+}
+```
+
+> [!NOTE]
+> Gönderilmeyen alanlar 0 kabul edilir. Gerçek bir işlemi değerlendirmek için `V1`–`V28` değerlerini de gönderin. Geçersiz veri 400, modelin hazır olmaması 503 hatası döndürür.
+
+---
+
+## 🧪 Testler
+
+[![Python Tests](https://github.com/kerem-vi/Credit-Card-Fraud-Detection/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/kerem-vi/Credit-Card-Fraud-Detection/actions/workflows/python-tests.yml)
+[![Postman API Tests](https://github.com/kerem-vi/Credit-Card-Fraud-Detection/actions/workflows/postman.yml/badge.svg?branch=main)](https://github.com/kerem-vi/Credit-Card-Fraud-Detection/actions/workflows/postman.yml)
+
+| Test | Neyi kontrol eder? | Ne zaman çalışır? |
+|:---|:---|:---|
+| **pytest** | Sayfa, form ve API; SMOTE'un yalnızca eğitim verisine uygulanması; README tablosunun kayıtlı metriklerle aynı olması | Her push'ta |
+| **Postman** | Yayındaki sitenin gerçek işlemleri doğru sınıflandırması | `main` dalına her push'ta |
+| **Java** | Yayındaki sitenin API yanıtları | Elle |
+
+Python testlerini kendi bilgisayarınızda çalıştırmak için (veri seti gerekmez):
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+---
+
+## 🗂 Klasör Yapısı
+```text
+├── app.py              Flask uygulaması ve API
+├── src/                Model kodu ve hazır örnekler
+├── scripts/train.py    Modeli komut satırından eğitir
+├── models/             Eğitilmiş model ve kayıtlı metrikler
+├── data/               Veri seti buraya konur (repoda yer almaz)
+├── templates/, static/ Web arayüzü
+├── tests/              pytest, Postman ve Java testleri
+└── rapor/              Makalenin LaTeX kaynağı ve PDF'i
 ```
 
 ---
@@ -206,15 +299,8 @@ Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/ma
 Literatür taramasının yönetilmesi, proje dokümantasyonunun oluşturulması, proje gereksinimlerinin belirlenmesi, proje ara raporlarının ve final raporunun hazırlanması, diyagramların oluşturulması.
 
 * **Kerem   [[@kerem-vi]](https://github.com/kerem-vi) - Yazılımcı & Test Uzmanı:**
-Logistic Regression, Decision Tree ve Random Forest modellerinin kodlanması, model eğitimlerinin ve parametre optimizasyonlarının yapılması.
+Logistic Regression, Decision Tree ve Random Forest modellerinin kodlanması, model eğitimlerinin yapılması ve parametrelerinin belirlenmesi.
 Model başarı metriklerinin ölçülmesi, modeller arası karşılaştırmalar yapılıp belgelenmesi, hata analizleri.
 
 * **Kaan   [[@kaanardakaba]](https://github.com/kaanardakaba) - Süreç Yöneticisi & Veri Analisti:**
 Proje Kanban panosunun ve iş akışının yönetilmesi, README dosyasının güncel tutulması, repo düzeni, veri setinin incelenmesi ve keşifsel veri analizi, gerekli ön işleme adımlarının uygulanması.
-
----
-
-## 💻 Proje Arayüz
-<p align="center">
-  <img src="ProjeArayuzu.png" alt="ProjeArayuzu" width="850">
-</p>
