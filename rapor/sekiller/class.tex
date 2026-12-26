@@ -1,0 +1,28 @@
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,
+  cls/.style={draw,rectangle split,rectangle split parts=3,align=left,inner sep=3pt},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt,align=center}]
+  \node[cls,text width=4.5cm] (app) at (0,0) {%
+    \makebox[\linewidth]{«module»}\\\makebox[\linewidth]{\textbf{app (Flask)}}
+    \nodepart{two}fraud\_model: FraudModel
+    \nodepart{three}+ initialize\_model(): None\\+ dashboard()\quad\textit{GET /}\\+ train()\quad\textit{POST /train}\\+ predict()\quad\textit{POST /predict}\\+ health()\quad\textit{GET /api/health}\\+ api\_predict()\quad\textit{POST /api/predict}};
+  \node[cls,text width=5cm] (fm) at (6.6,0) {%
+    \makebox[\linewidth]{\textbf{FraudModel}}
+    \nodepart{two}+ pipeline: Pipeline | None\\+ pipelines: dict[str, Pipeline]\\+ feature\_names: list[str]\\+ metrics: dict[str, Any]\\+ class\_distribution: dict[str, int]\\+ model\_path: Path
+    \nodepart{three}+ load(): bool\\+ train(data\_path: Path): dict\\+ predict(values: dict): dict\\-- \_metrics(target, predictions,\\\quad probabilities): dict};
+  \node[cls,text width=3.5cm] (pl) at (13,0) {%
+    \makebox[\linewidth]{«scikit-learn»}\\\makebox[\linewidth]{\textbf{Pipeline}}
+    \nodepart{two}preprocessor: ColumnTransformer\\classifier
+    \nodepart{three}+ fit(X, y)\\+ predict\_proba(X)};
+  \node[cls,rectangle split parts=2,text width=4.5cm] (tr) at (0,-3.6) {%
+    \makebox[\linewidth]{«script»}\\\makebox[\linewidth]{\textbf{scripts/train.py}}
+    \nodepart{two}modeli komut satırından eğitir};
+  \node[draw,align=center,inner sep=4pt] (lr) at (6.6,-4.1) {\textbf{LogisticRegression}};
+  \node[draw,align=center,inner sep=4pt] (dt) at (10,-4.1) {\textbf{DecisionTreeClassifier}};
+  \node[draw,align=center,inner sep=4pt] (rf) at (13.7,-4.1) {\textbf{RandomForestClassifier}};
+  \draw[->] (app)--node[lab,above]{kullanır}node[below right,pos=0]{1}node[below left,pos=1]{1}(fm);
+  \draw[->,dashed] (tr.east)-|node[lab,pos=.25]{oluşturur}([xshift=-1.6cm]fm.south);
+  \draw[{Diamond[open]}->] (fm)--node[lab,above]{içerir}node[below left,pos=1]{3}(pl);
+  \coordinate (j) at (13,-2.9);
+  \draw[{Diamond[open]}-] (pl.south)--node[right,pos=.6]{sınıflandırıcı (biri)}(j);
+  \draw (j)-|(lr.north); \draw (j)-|(dt.north); \draw (j)-|(rf.north);
+\end{tikzpicture}

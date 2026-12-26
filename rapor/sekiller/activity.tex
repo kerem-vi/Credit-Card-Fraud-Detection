@@ -1,0 +1,26 @@
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,
+  act/.style={draw,rounded corners=5pt,align=center,minimum height=.6cm,minimum width=3.1cm,inner sep=3pt},
+  dec/.style={draw,diamond,aspect=2.4,align=center,inner sep=.5pt},
+  err/.style={act,minimum width=2.3cm}]
+  \node[circle,fill,inner sep=2.6pt] (s) at (0,0) {};
+  \node[act] (a) at (0,-.8) {İşlem verisini al (form / JSON)};
+  \node[dec] (d1) at (0,-1.95) {Model hazır mı?};
+  \node[dec] (d2) at (0,-3.4) {Girdi geçerli mi?};
+  \node[act] (b) at (0,-4.6) {Ön işleme adımlarını uygula};
+  \node[act] (c) at (0,-5.5) {Random Forest ile olasılığı hesapla};
+  \node[dec] (d3) at (0,-6.65) {$p \geq 0{,}5$ ?};
+  \node[act,minimum width=2.4cm] (n) at (-1.7,-7.8) {«Normal işlem»};
+  \node[act,minimum width=2.4cm] (f) at (1.7,-7.8) {«Şüpheli işlem»};
+  \node[act,minimum width=5.6cm] (g) at (0,-8.8) {Etiketi ve olasılığı göster / döndür};
+  \node[err] (e1) at (3.25,-1.95) {Uyarı ver\\(API: 503)};
+  \node[err] (e2) at (3.25,-3.4) {Hata ver\\(API: 400)};
+  \node[circle,draw,inner sep=3.4pt] (o) at (0,-9.7) {}; \fill (o) circle(2.2pt);
+  \draw[->] (s)--(a); \draw[->] (a)--(d1);
+  \draw[->] (d1)--node[right]{[evet]}(d2); \draw[->] (d1)--node[above]{[hayır]}(e1);
+  \draw[->] (d2)--node[right]{[evet]}(b); \draw[->] (d2)--node[above]{[hayır]}(e2);
+  \draw[->] (b)--(c); \draw[->] (c)--(d3);
+  \draw[->] (d3)-|node[above,pos=.3]{[hayır]}(n); \draw[->] (d3)-|node[above,pos=.3]{[evet]}(f);
+  \draw[->] (n.south)--(n.south|-g.north); \draw[->] (f.south)--(f.south|-g.north); \draw[->] (g)--(o);
+  \draw (e1.east)--++(.2,0)|-(o); \draw (e2.east)--++(.2,0);
+  \draw[->] ([xshift=6pt]o.east)--(o.east);
+\end{tikzpicture}

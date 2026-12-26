@@ -1,0 +1,28 @@
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,
+  uc/.style={draw,ellipse,align=center,inner sep=1pt,minimum width=2.45cm,minimum height=.82cm},
+  inc/.style={->,dashed},
+  lab/.style={font=\tiny,fill=white,inner sep=.8pt},
+  aktor/.pic={\draw (0,.42) circle(.12) (0,.3)--(0,-.05) (-.2,.18)--(.2,.18) (0,-.05)--(-.17,-.33) (0,-.05)--(.17,-.33);}]
+  \draw (-2.95,-6.1) rectangle (2.95,1.05);
+  \node[font=\scriptsize\bfseries] at (0,.8) {FraudGuard Sistemi};
+  \node[uc] (gir) at (-1.5,0) {İşlem bilgilerini\\gir};
+  \node[uc] (tah) at (-1.5,-1.45) {Dolandırıcılık\\tahmini al};
+  \node[uc] (dog) at (1.55,-1.45) {Girdileri\\doğrula};
+  \node[uc] (met) at (-1.5,-2.75) {Model metriklerini\\görüntüle};
+  \node[uc] (api) at (1.55,-2.75) {API ile\\tahmin iste};
+  \node[uc] (sag) at (1.55,-3.95) {Servis durumunu\\sorgula};
+  \node[uc] (egi) at (-1.5,-4.2) {Modelleri eğit};
+  \node[uc] (kar) at (-1.5,-5.45) {Modelleri\\karşılaştır};
+  \node[uc] (kay) at (1.55,-5.45) {Sonuçları\\kaydet};
+  \pic at (-3.65,-1.45) {aktor}; \node[align=center] at (-3.65,-.7) {Kullanıcı};
+  \pic at (-3.65,-4.2) {aktor}; \node[align=center] at (-3.65,-3.45) {Geliştirici};
+  \pic at (3.65,-3.3) {aktor}; \node[align=center] at (3.65,-2.4) {API\\istemcisi};
+  \draw (-3.4,-1.35)--(gir.west); \draw (-3.4,-1.45)--(tah.west); \draw (-3.4,-1.55)--(met.west);
+  \draw (-3.4,-4.2)--(egi.west);
+  \draw (3.4,-3.2)--(api.east); \draw (3.4,-3.4)--(sag.east);
+  \draw[inc] (tah)--node[lab]{«include»}(gir);
+  \draw[inc] (tah)--node[lab]{«include»}(dog);
+  \draw[inc] (api)--node[lab]{«include»}(dog);
+  \draw[inc] (egi)--node[lab]{«include»}(kar);
+  \draw[inc] (egi)--node[lab]{«include»}(kay);
+\end{tikzpicture}
