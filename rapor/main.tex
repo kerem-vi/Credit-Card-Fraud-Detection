@@ -166,7 +166,7 @@ Bir işlemin değerlendirilme süreci Şekil~\ref{fig:activity}'te verilmiştir.
 \subsection{Gerçekleştirim ve Dağıtım}
 Uygulama Python 3.11 ve Flask ile geliştirilmiş, Docker imajı hâline getirilerek Render platformunda yayımlanmıştır \cite{uygulama}. Kaynak kod GitHub üzerinde açık olarak paylaşılmaktadır \cite{repo}. Yayımlanan servis, ana dala yapılan her gönderimde GitHub Actions üzerinde çalışan Postman koleksiyonuyla otomatik olarak sınanmaktadır. 
 
-Kullanıcı arayüzünün sonuç bölümü Şekil~\ref{fig:arayuz}'te gösterilmiştir. Bu bölümde nihai karar, dolandırıcılık olasılığı, karar eşiği ve üç modelin kararı birlikte yer alır. Şekildeki işlem, test setinden alınan gerçek bir normal işlemdir; Logistic Regression bu işlem için yanlış alarm üretirken diğer iki model doğru karar vermiştir. Arayüzdeki eşik ayarı yalnızca görüntülenen Random Forest kararını etkiler, API 0,5 eşiğini kullanır.
+Kullanıcı arayüzde test setinden alınmış hazır örneklerden birini seçebilir, işlem değerlerini elle girebilir veya veri setinden kopyaladığı bir satırı forma aktarabilir. Arayüzün sonuç bölümü Şekil~\ref{fig:arayuz}'te gösterilmiştir. Bu bölümde nihai karar, dolandırıcılık olasılığı, karar eşiği ve üç modelin kararı birlikte yer alır. Şekildeki işlem, test setinden alınan gerçek bir normal işlemdir; Logistic Regression bu işlem için yanlış alarm üretirken diğer iki model doğru karar vermiştir. Arayüzdeki eşik ayarı yalnızca görüntülenen Random Forest kararını etkiler, API 0,5 eşiğini kullanır.
 
 \begin{figure}[!t]
 \centering
