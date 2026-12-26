@@ -1,61 +1,85 @@
-# Kredi Kartı Dolandırıcılık Tespiti
+<h1 align="center">💳 Kredi Kartı Dolandırıcılık Tespiti</h1>
 
-## Problem
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/Flask-3.1.0-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask 3.1.0">
+  <img src="https://img.shields.io/badge/scikit--learn-1.5.2-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn 1.5.2">
+  <img src="https://img.shields.io/badge/Docker-destekli-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker destekli">
+</p>
+
+## 📑 İçindekiler
+
+- [🚨 Problem](#-problem)
+- [👥 Hedef Kullanıcı](#-hedef-kullanıcı)
+- [🎯 Proje Amacı](#-proje-amacı)
+- [📌 Kapsam](#-kapsam)
+- [🚫 Kapsam Dışı](#-kapsam-dışı)
+- [📊 Veri Seti](#-veri-seti)
+- [🚀 Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
+- [📐 Proje Diyagramları ve Uygulama İşleyişi](#-proje-diyagramları-ve-uygulama-i̇şleyişi)
+- [📚 Literatür](#-literatür)
+- [🤝 Ekip ve Roller](#-ekip-ve-roller)
+- [💻 Proje Arayüz](#-proje-arayüz)
+
+---
+
+## 🚨 Problem
 Günümüzde dijital bankacılık ve online alışverişlerin artmasıyla birlikte finansal dolandırıcılık vakaları da hızla artmaktadır. Kredi kartı sahiplerinin bilgileri dışında yapılan hileli işlemler hem bireysel kullanıcılar hem de finansal kurumlar için büyük maddi kayıplara ve güvenlik açıklarına yol açmaktadır. Manuel olarak milyonlarca işlemi anlık incelemek imkansızdır; bu durum otomatik ve hızlı bir tespit mekanizmasına duyulan ihtiyacı ortaya koymaktadır.
 
+---
 
-
-## Hedef Kullanıcı
+## 👥 Hedef Kullanıcı
 * Bankalar ve finansal kuruluşların risk yönetimi ve güvenlik birimleri
 
 * E-ticaret platformlarının sahtekarlık önleme ekipleri
 
 * Kredi kartı kullanıcılarının güvenliğini sağlamakla sorumlu yazılım sistemleri
 
-  
+---
 
-## Proje Amacı
+## 🎯 Proje Amacı
 Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olmadığını makine öğrenmesi algoritmaları kullanarak otomatik olarak tespit edebilen, güvenilir ve modüler bir yazılım altyapısı geliştirmektir. Projede Logistic Regression, Decision Tree ve Random Forest Regression yöntemleri kullanılarak modellerin başarımları karşılaştırılacaktır.
 
+---
 
+## 📌 Kapsam
+* ✅ Kaggle üzerindeki Credit Card Fraud Dataset veri setinin incelenmesi ve veri analizi yapılması
 
-## Kapsam
-* Kaggle üzerindeki Credit Card Fraud Dataset veri setinin incelenmesi ve veri analizi yapılması
+* ✅ Dengesiz veri seti problemi için gerekli ön işleme adımlarının uygulanması
 
-* Dengesiz veri seti problemi için gerekli ön işleme adımlarının uygulanması
+* ✅ Logistic Regression, Decision Tree ve Random Forest modellerinin eğitilmesi ve test edilmesi
 
-* Logistic Regression, Decision Tree ve Random Forest modellerinin eğitilmesi ve test edilmesi
+* ✅ Model performanslarının sadece Accuracy metriğiyle değil de Precision, Recall, F1-Score ve ROC-AUC metrikleriyle değerlendirilmesi
 
-* Model performanslarının sadece Accuracy metriğiyle değil de Precision, Recall, F1-Score ve ROC-AUC metrikleriyle değerlendirilmesi
+* ✅ Modellerin her biriyle uygulamalar yapılıp performanslarının ve başarı oranlarının karşılaştırılması, raporlanması
 
-* Modellerin her biriyle uygulamalar yapılıp performanslarının ve başarı oranlarının karşılaştırılması, raporlanması
+* ✅ Modüler bir yazılım mimarisi (src/, notebooks/, data/) oluşturulması
 
-* Modüler bir yazılım mimarisi (src/, notebooks/, data/) oluşturulması
+---
 
-  
+## 🚫 Kapsam Dışı
+* ❌ Derin öğrenme (Deep Learning / Neural Networks) veya XGBoost, LightGBM gibi ileri düzey topluluk (ensemble) algoritmalarının bu aşamada projeye dahil edilmesi
 
-## Kapsam Dışı
-* Derin öğrenme (Deep Learning / Neural Networks) veya XGBoost, LightGBM gibi ileri düzey topluluk (ensemble) algoritmalarının bu aşamada projeye dahil edilmesi
+* ❌ Gerçek zamanlı canlı bir API entegrasyonunun yapılması
 
-* Gerçek zamanlı canlı bir API entegrasyonunun yapılması
+---
 
-
-## Veri Seti
+## 📊 Veri Seti
 * [Kaggle Credit Card Fraud Detection Dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
-  
 
+---
 
-## Kurulum ve Çalıştırma
+## 🚀 Kurulum ve Çalıştırma
 
 **Gereksinimler:** Python 3.11 ve Git
 
-### 1. Projeyi indirin
+### 📥 1. Projeyi indirin
 ```bash
 git clone https://github.com/kerem-vi/Credit-Card-Fraud-Detection.git
 cd Credit-Card-Fraud-Detection
 ```
 
-### 2. Sanal ortam oluşturun
+### 🐍 2. Sanal ortam oluşturun
 macOS / Linux:
 ```bash
 python3.11 -m venv .venv
@@ -67,35 +91,39 @@ py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Bağımlılıkları kurun ve uygulamayı başlatın
+### 📦 3. Bağımlılıkları kurun ve uygulamayı başlatın
 ```bash
 pip install -r requirements.txt
 python app.py
 ```
-Tarayıcıda http://127.0.0.1:5000 adresini açın. Eğitilmiş model repoda bulunduğu için veri setini indirmeniz gerekmez.
+Tarayıcıda http://127.0.0.1:5000 adresini açın.
 
-### Modeli yeniden eğitme (isteğe bağlı)
+> [!TIP]
+> Eğitilmiş model repoda bulunduğu için veri setini indirmeniz gerekmez.
+
+### 🧠 Modeli yeniden eğitme (isteğe bağlı)
 Kaggle'dan indirdiğiniz `creditcard.csv` dosyasını `data/` klasörüne koyun:
 ```bash
 python -m scripts.train
 ```
 
-### Docker ile çalıştırma (isteğe bağlı)
+### 🐳 Docker ile çalıştırma (isteğe bağlı)
 ```bash
 docker build -t fraud-detection .
 docker run --rm -p 10000:10000 fraud-detection
 ```
 Adres: http://localhost:10000
 
-### API örneği
+### 🔌 API örneği
 ```bash
 curl -X POST http://127.0.0.1:5000/api/predict \
   -H "Content-Type: application/json" \
   -d '{"Time": 1200, "Amount": 149.99}'
 ```
 
+---
 
-## Proje Diyagramları ve Uygulama İşleyişi
+## 📐 Proje Diyagramları ve Uygulama İşleyişi
 [📄 Proje Use Case Diyagramı (PDF)](ProjeUseCaseDiyagrami.pdf)
 
 * Bu diyagram, ekip üyelerinin (Naz, Kaan, Kerem) proje boyunca üstlendiği görev dağılımını ve sistemle olan etkileşimlerini göstermektedir.
@@ -107,36 +135,38 @@ curl -X POST http://127.0.0.1:5000/api/predict \
 [📄 Proje Activity Diyagramı (PDF)](ProjeActivityDiyagrami.pdf)
 
 * Aktivite diyagramı, projenin gereksinim analiziyle başlayıp model eğitimi, başarı ölçümleri ve raporlamayla biten adım adım iş akışını görselleştirmektedir. Süreç, literatür taraması ve veri ön işleme adımlarıyla beslenmekte, ardından ardışık olarak model kodlanması ve hata analizleriyle tamamlanmaktadır. Bu akış, projenin sistematik bir metodolojiyle ilerlediğini ortaya koymaktadır.
-  
+
 [📄 Uygulama İşleyişi (PDF)](Uygulamaİsleyisi.pdf)
 
 * Bu akış şeması, sistemin çalışma anındaki anlık karar mekanizmasını özetlemektedir. Kullanıcıdan alınan işlem bilgileri analiz edilerek dolandırıcılık olasılığı hesaplanmaktadır. İşlem normal ise onaylanmakta, şüpheli olarak tespit edildiğinde ise otomatik bildirim gönderilerek engelleme mekanizması devreye girmektedir.
 
+---
 
-## Literatür
+## 📚 Literatür
 
-**Makale Bağlantısı:** [Denetimli Makine Öğrenmesi ile Kredi Kartı Sahteciliği Tespiti (PDF)](https://dergipark.org.tr/tr/pub/iuipad/article/1433315)
+🔗 **Makale Bağlantısı:** [Denetimli Makine Öğrenmesi ile Kredi Kartı Sahteciliği Tespiti (PDF)](https://dergipark.org.tr/tr/pub/iuipad/article/1433315)
 
-* Kısa Özet: Bu çalışmada, bir kamu bankasına ait 13.050 gerçek kredi kartı işlemi incelenmiş; Python kullanılarak Lojistik Regresyon, Karar Ağaçları, Rassal Orman ve Gradyan Güçlendirme algoritmaları test edilmiştir. Çalışma sonucunda Karar Ağacı algoritmasının %93.1 doğruluk oranıyla en az hatalı tahmini yapan model olduğu kanıtlanmıştır.
+* 📝 **Kısa Özet:** Bu çalışmada, bir kamu bankasına ait 13.050 gerçek kredi kartı işlemi incelenmiş; Python kullanılarak Lojistik Regresyon, Karar Ağaçları, Rassal Orman ve Gradyan Güçlendirme algoritmaları test edilmiştir. Çalışma sonucunda Karar Ağacı algoritmasının %93.1 doğruluk oranıyla en az hatalı tahmini yapan model olduğu kanıtlanmıştır.
 
-* Projeye Gerekçesi: Literatürdeki bu sonuç doğrultusunda, projemizde gerçek veri setleri üzerinde yüksek başarı gösteren ağaç tabanlı sınıflandırma algoritmalarını (Karar Ağacı ve Rassal Orman) benimseme kararımız akademik olarak gerekçelendirilmiştir.
+* 💡 **Projeye Gerekçesi:** Literatürdeki bu sonuç doğrultusunda, projemizde gerçek veri setleri üzerinde yüksek başarı gösteren ağaç tabanlı sınıflandırma algoritmalarını (Karar Ağacı ve Rassal Orman) benimseme kararımız akademik olarak gerekçelendirilmiştir.
 
-**Makale Bağlantısı:** [Kredi Kartı Dolandırıcılık Tespitinde Makine Öğrenme Algoritmalarının Karşılaştırmalı Analizi (PDF)](https://openaccess.gedik.edu.tr/items/b90021f9-cb21-411f-91d0-271816887789)
+🔗 **Makale Bağlantısı:** [Kredi Kartı Dolandırıcılık Tespitinde Makine Öğrenme Algoritmalarının Karşılaştırmalı Analizi (PDF)](https://openaccess.gedik.edu.tr/items/b90021f9-cb21-411f-91d0-271816887789)
 
-* Kısa Özet: Bu çalışmada, 284.807 işlem içeren kredi kartı veri kümesindeki sınıf dengesizliği SMOTE yöntemi ile giderilmiş; Lojistik Regresyon, Destek Vektör Makineleri, Karar Ağaçları, Rastgele Orman ve Yapay Sinir Ağları (ANN) test edilmiştir. Çalışma sonucunda Yapay Sinir Ağları %99.94 doğruluk oranıyla en yüksek başarıyı sağlarken, Karar Ağaçları ve Rastgele Orman modellerinin de yüksek doğruluk, dengeli sonuçlar ve açıklanabilirlik sunduğu kanıtlanmıştır.
+* 📝 **Kısa Özet:** Bu çalışmada, 284.807 işlem içeren kredi kartı veri kümesindeki sınıf dengesizliği SMOTE yöntemi ile giderilmiş; Lojistik Regresyon, Destek Vektör Makineleri, Karar Ağaçları, Rastgele Orman ve Yapay Sinir Ağları (ANN) test edilmiştir. Çalışma sonucunda Yapay Sinir Ağları %99.94 doğruluk oranıyla en yüksek başarıyı sağlarken, Karar Ağaçları ve Rastgele Orman modellerinin de yüksek doğruluk, dengeli sonuçlar ve açıklanabilirlik sunduğu kanıtlanmıştır.
 
-* Projeye Gerekçesi: Literatürdeki bu sonuç doğrultusunda, projemizde veri dengesizliğini gidermek için SMOTE yöntemini benimseme ve yüksek başarı gösteren ağaç tabanlı makine öğrenme modellerini kullanma kararımız akademik olarak gerekçelendirilmiştir.
+* 💡 **Projeye Gerekçesi:** Literatürdeki bu sonuç doğrultusunda, projemizde veri dengesizliğini gidermek için SMOTE yöntemini benimseme ve yüksek başarı gösteren ağaç tabanlı makine öğrenme modellerini kullanma kararımız akademik olarak gerekçelendirilmiştir.
 
-**Makale Bağlantısı:** [Kartlı Ödeme Sistemlerinde Dolandırıcılık: Türler, Tehdit Analizi ve Önleme Stratejileri (PDF)](https://dergipark.org.tr/tr/pub/pabd/article/1973689)
+🔗 **Makale Bağlantısı:** [Kartlı Ödeme Sistemlerinde Dolandırıcılık: Türler, Tehdit Analizi ve Önleme Stratejileri (PDF)](https://dergipark.org.tr/tr/pub/pabd/article/1973689)
 
-* Kısa Özet: Bu çalışmada, kartlı ödeme sistemlerindeki dolandırıcılıklar ATM, kart, üye işyeri ve dijital/uzaktan kanallar (CNP, SIM swap, dijital cüzdan) olmak üzere sistematik bir taksonomiyle sınıflandırılmış; risk matrisi ve PCI-DSS/EMV standartlarını içeren çok katmanlı koruma çerçevesi sunulmuştur.
-  
-* Projeye Gerekçesi: Literatürdeki bu kapsamlı sektörel tehdit analizi, projemizin iş gereksinimleri, risk yönetimi ve sistem güvenlik standartlarının gerçek dünya regülasyonlarına uyumlu şekilde modellenmesini sağlamıştır.
+* 📝 **Kısa Özet:** Bu çalışmada, kartlı ödeme sistemlerindeki dolandırıcılıklar ATM, kart, üye işyeri ve dijital/uzaktan kanallar (CNP, SIM swap, dijital cüzdan) olmak üzere sistematik bir taksonomiyle sınıflandırılmış; risk matrisi ve PCI-DSS/EMV standartlarını içeren çok katmanlı koruma çerçevesi sunulmuştur.
 
-## Ekip ve Roller  
+* 💡 **Projeye Gerekçesi:** Literatürdeki bu kapsamlı sektörel tehdit analizi, projemizin iş gereksinimleri, risk yönetimi ve sistem güvenlik standartlarının gerçek dünya regülasyonlarına uyumlu şekilde modellenmesini sağlamıştır.
+
+---
+
+## 🤝 Ekip ve Roller
 
 Çevik proje geliştirme yönteminin prensiplerine uygun olacak şekilde her ekip üyesi projenin her aşamasında aktif rol oynamaktadır. Projedeki temel sorumluluk alanları ise aşağıda açıklandığı şekilde dağıtılmıştır.
-
 
 * **Naz   [[@Th3BourbonKid]](https://github.com/Th3BourbonKid) - Dokümantasyon Sorumlusu & İş Analisti:**
 Literatür taramasının yönetilmesi, proje dokümantasyonunun oluşturulması, proje gereksinimlerinin belirlenmesi, proje ara raporlarının ve final raporunun hazırlanması, diyagramların oluşturulması.
@@ -148,12 +178,9 @@ Model başarı metriklerinin ölçülmesi, modeller arası karşılaştırmalar 
 * **Kaan   [[@kaanardakaba]](https://github.com/kaanardakaba) - Süreç Yöneticisi & Veri Analisti:**
 Proje Kanban panosunun ve iş akışının yönetilmesi, README dosyasının güncel tutulması, repo düzeni, veri setinin incelenmesi ve keşifsel veri analizi, gerekli ön işleme adımlarının uygulanması.
 
+---
 
-
-## Proje Arayüz
-![ProjeArayuzu](ProjeArayuzu.png)
-
-
-
-
-
+## 💻 Proje Arayüz
+<p align="center">
+  <img src="ProjeArayuzu.png" alt="ProjeArayuzu" width="850">
+</p>
