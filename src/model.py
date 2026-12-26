@@ -6,6 +6,8 @@ from typing import Any
 
 import joblib
 import pandas as pd
+from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline as ImbalancedPipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -28,6 +30,51 @@ DATA_PATH = PROJECT_ROOT / "data" / "creditcard.csv"
 MODEL_DIR = PROJECT_ROOT / "models"
 MODEL_PATH = MODEL_DIR / "fraud_model.joblib"
 METRICS_PATH = MODEL_DIR / "metrics.json"
+RANDOM_STATE = 42
+
+
+def build_candidates() -> dict[str, Any]:
+    """Return the three classifiers compared in the project."""
+    return {
+        "logistic_regression": LogisticRegression(
+            max_iter=1000, random_state=RANDOM_STATE
+        ),
+        "decision_tree": DecisionTreeClassifier(
+            max_depth=12, random_state=RANDOM_STATE
+        ),
+        "random_forest": RandomForestClassifier(
+            n_estimators=120, n_jobs=-1, random_state=RANDOM_STATE
+        ),
+    }
+
+
+def build_pipeline(numeric_features: list[str], classifier: Any) -> ImbalancedPipeline:
+    """Build preprocessing, SMOTE and classifier steps.
+
+    The imblearn pipeline applies SMOTE only while fitting, so the test set and
+    the transactions scored in production are never resampled.
+    """
+    preprocessor = ColumnTransformer(
+        transformers=[
+            (
+                "numeric",
+                Pipeline(
+                    steps=[
+                        ("imputer", SimpleImputer(strategy="median")),
+                        ("scaler", StandardScaler()),
+                    ]
+                ),
+                numeric_features,
+            )
+        ]
+    )
+    return ImbalancedPipeline(
+        steps=[
+            ("preprocessor", preprocessor),
+            ("smote", SMOTE(random_state=RANDOM_STATE)),
+            ("classifier", classifier),
+        ]
+    )
 
 
 class FraudModel:
@@ -73,51 +120,17 @@ class FraudModel:
         }
 
         numeric_features = list(features.columns)
-        preprocessor = ColumnTransformer(
-            transformers=[
-                (
-                    "numeric",
-                    Pipeline(
-                        steps=[
-                            ("imputer", SimpleImputer(strategy="median")),
-                            ("scaler", StandardScaler()),
-                        ]
-                    ),
-                    numeric_features,
-                )
-            ]
-        )
-
         x_train, x_test, y_train, y_test = train_test_split(
             features,
             target,
             test_size=0.2,
             stratify=target,
-            random_state=42,
+            random_state=RANDOM_STATE,
         )
-        candidates = {
-            "logistic_regression": LogisticRegression(
-                class_weight="balanced", max_iter=1000, random_state=42
-            ),
-            "decision_tree": DecisionTreeClassifier(
-                class_weight="balanced", max_depth=12, random_state=42
-            ),
-            "random_forest": RandomForestClassifier(
-                n_estimators=120,
-                class_weight="balanced",
-                n_jobs=-1,
-                random_state=42,
-            ),
-        }
         self.pipelines = {}
         comparison: dict[str, dict[str, Any]] = {}
-        for name, classifier in candidates.items():
-            pipeline = Pipeline(
-                steps=[
-                    ("preprocessor", preprocessor),
-                    ("classifier", classifier),
-                ]
-            )
+        for name, classifier in build_candidates().items():
+            pipeline = build_pipeline(numeric_features, classifier)
             pipeline.fit(x_train, y_train)
             probabilities = pipeline.predict_proba(x_test)[:, 1]
             predictions = (probabilities >= 0.5).astype(int)
@@ -193,41 +206,11 @@ def build_comparison(data_path: Path = DATA_PATH) -> dict[str, Any]:
         target,
         test_size=0.2,
         stratify=target,
-        random_state=42,
+        random_state=RANDOM_STATE,
     )
-    preprocessor = ColumnTransformer(
-        [
-            (
-                "numeric",
-                Pipeline(
-                    [
-                        ("imputer", SimpleImputer(strategy="median")),
-                        ("scaler", StandardScaler()),
-                    ]
-                ),
-                list(features.columns),
-            )
-        ]
-    )
-    candidates = {
-        "logistic_regression": LogisticRegression(
-            class_weight="balanced", max_iter=1000, random_state=42
-        ),
-        "decision_tree": DecisionTreeClassifier(
-            class_weight="balanced", max_depth=12, random_state=42
-        ),
-        "random_forest": RandomForestClassifier(
-            n_estimators=120,
-            class_weight="balanced",
-            n_jobs=-1,
-            random_state=42,
-        ),
-    }
     results: dict[str, Any] = {}
-    for name, classifier in candidates.items():
-        pipeline = Pipeline(
-            [("preprocessor", preprocessor), ("classifier", classifier)]
-        )
+    for name, classifier in build_candidates().items():
+        pipeline = build_pipeline(list(features.columns), classifier)
         pipeline.fit(x_train, y_train)
         probabilities = pipeline.predict_proba(x_test)[:, 1]
         predictions = (probabilities >= 0.5).astype(int)

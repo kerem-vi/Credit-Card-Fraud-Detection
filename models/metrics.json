@@ -1,32 +1,32 @@
 {
   "accuracy": 0.9995,
-  "precision": 0.961,
-  "recall": 0.7551,
-  "f1": 0.8457,
-  "roc_auc": 0.9578,
+  "precision": 0.871,
+  "recall": 0.8265,
+  "f1": 0.8482,
+  "roc_auc": 0.9681,
   "test_size": 56962,
   "selected_model": "random_forest",
   "models": {
     "logistic_regression": {
-      "accuracy": 0.9755,
-      "precision": 0.061,
+      "accuracy": 0.9741,
+      "precision": 0.0578,
       "recall": 0.9184,
-      "f1": 0.1144,
-      "roc_auc": 0.9721
+      "f1": 0.1088,
+      "roc_auc": 0.9708
     },
     "decision_tree": {
-      "accuracy": 0.9936,
-      "precision": 0.1829,
-      "recall": 0.7857,
-      "f1": 0.2967,
-      "roc_auc": 0.8917
+      "accuracy": 0.9897,
+      "precision": 0.1242,
+      "recall": 0.8265,
+      "f1": 0.216,
+      "roc_auc": 0.9045
     },
     "random_forest": {
       "accuracy": 0.9995,
-      "precision": 0.961,
-      "recall": 0.7551,
-      "f1": 0.8457,
-      "roc_auc": 0.9578
+      "precision": 0.871,
+      "recall": 0.8265,
+      "f1": 0.8482,
+      "roc_auc": 0.9681
     }
   }
 }
