@@ -17,6 +17,7 @@
 - [📊 Veri Seti](#-veri-seti)
 - [📈 Model Performansları](#-model-performansları)
 - [🚀 Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
+- [📄 Proje Raporu](#-proje-raporu)
 - [📐 Proje Diyagramları ve Uygulama İşleyişi](#-proje-diyagramları-ve-uygulama-i̇şleyişi)
 - [📚 Literatür](#-literatür)
 - [🤝 Ekip ve Roller](#-ekip-ve-roller)
@@ -151,18 +152,23 @@ curl -X POST http://127.0.0.1:5000/api/predict \
 
 ---
 
+## 📄 Proje Raporu
+Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/makale.pdf)
+
+---
+
 ## 📐 Proje Diyagramları ve Uygulama İşleyişi
 [📄 Proje Use Case Diyagramı (PDF)](ProjeUseCaseDiyagrami.pdf)
 
-* Bu diyagram, ekip üyelerinin (Naz, Kaan, Kerem) proje boyunca üstlendiği görev dağılımını ve sistemle olan etkileşimlerini göstermektedir.
+* Bu diyagram, sistemin üç aktörünü ve kullanım senaryolarını göstermektedir. Kullanıcı işlem bilgilerini girerek dolandırıcılık tahmini alır ve model metriklerini görüntüler; API istemcisi aynı tahmin hizmetine JSON ile erişir ve servis durumunu sorgular; geliştirici ise modelleri eğitir, karşılaştırır ve sonuçları kaydeder.
 
 [📄 Proje Class Diyagramı (PDF)](ProjeClassDiyagrami.pdf)
 
-* Sınıf diyagramı, yazılımın nesne yönelimli mimarisini iki ana pakette (Süreç ve Takım Yönetimi ve Makine Öğrenmesi) incelemektedir. ProjeYonetimi ve EkipUyesi sınıfları sprint ve görev takibini sağlarken; VeriYoneticisi, ModelEgiticisi ve ModelDegerlendirici sınıfları veri yükleme, SMOTE dengeleme, model eğitme (Logistic Regression, Decision Tree vb.) ve metrik hesaplama (Accuracy, F1, ROC-AUC) operasyonlarını yürütmektedir. Bu sınıflar, projenin yazılım mühendisliği prensiplerine uygun modüler yapısını temsil eder.
+* Sınıf diyagramı, uygulamanın güncel kod yapısını göstermektedir. Merkezdeki FraudModel sınıfı modelin yüklenmesi, eğitilmesi, ölçülmesi ve tahmin üretmesinden sorumludur. Flask tabanlı app modülü HTTP isteklerini karşılayıp işi bu sınıfa devreder. Logistic Regression, Decision Tree ve Random Forest modellerinin her biri, ön işleme adımlarını da içeren ayrı bir Pipeline içinde saklanır.
 
 [📄 Proje Activity Diyagramı (PDF)](ProjeActivityDiyagrami.pdf)
 
-* Aktivite diyagramı, projenin gereksinim analiziyle başlayıp model eğitimi, başarı ölçümleri ve raporlamayla biten adım adım iş akışını görselleştirmektedir. Süreç, literatür taraması ve veri ön işleme adımlarıyla beslenmekte, ardından ardışık olarak model kodlanması ve hata analizleriyle tamamlanmaktadır. Bu akış, projenin sistematik bir metodolojiyle ilerlediğini ortaya koymaktadır.
+* Aktivite diyagramı, bir işlemin değerlendirilme sürecini adım adım göstermektedir. Modelin hazır olup olmadığı ve girdinin geçerliliği kontrol edildikten sonra ön işleme uygulanır, Random Forest ile dolandırıcılık olasılığı hesaplanır ve olasılık 0,5 veya üzerindeyse işlem şüpheli olarak etiketlenir.
 
 [📄 Uygulama İşleyişi (PDF)](Uygulamaİsleyisi.pdf)
 
