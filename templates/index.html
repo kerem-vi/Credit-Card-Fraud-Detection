@@ -7,15 +7,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FraudGuard | Kredi Kartı Risk Paneli</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body>
     <main class="shell">
       <header class="hero">
-        <div>
-          <p class="eyebrow">YEREL RİSK ANALİZİ</p>
-          <h1>FraudGuard</h1>
-          <p class="subtitle">Kredi kartı işlemlerini makine öğrenmesiyle hızlıca değerlendir.</p>
+        <div class="brand">
+          <img src="{{ url_for('static', filename='logo.svg') }}" alt="">
+          <div>
+            <h1>FraudGuard</h1>
+            <p>Kredi kartı işlemlerini makine öğrenmesiyle değerlendirin</p>
+          </div>
         </div>
         <span class="status {{ 'ready' if model_ready else 'waiting' }}">
           {{ 'Model hazır' if model_ready else 'Veri bekleniyor' }}
@@ -33,10 +36,13 @@
                  data-probability="{{ prediction.probability }}">
           <div class="prediction-head">
             <div>
-              <p class="eyebrow">TAHMİN SONUCU</p>
+              <p class="muted">Tahmin sonucu</p>
               <h2 id="prediction-label">{{ prediction.label }}</h2>
             </div>
-            <div class="score">%{{ number(prediction.probability, 2) }}</div>
+            <div class="score-block">
+              <p class="muted">Dolandırıcılık olasılığı</p>
+              <div class="score">%{{ number(prediction.probability, 2) }}</div>
+            </div>
           </div>
           <div class="gauge" role="img" aria-label="Dolandırıcılık olasılığı yüzde {{ number(prediction.probability, 2) }}">
             <div class="gauge-track"><div class="gauge-fill" style="width: {{ prediction.probability }}%"></div></div>
@@ -59,9 +65,12 @@
                 <div class="verdict {{ 'fraud' if result.is_fraud else 'normal' }}"
                      {% if sample %}data-actual="{{ 'fraud' if sample.is_fraud else 'normal' }}"{% endif %}
                      {% if name == metrics.selected_model %}id="selected-verdict"{% endif %}>
-                  <span>{{ model_labels.get(name, name) }}{% if name == metrics.selected_model %} <em>karar veren</em>{% endif %}</span>
-                  <strong class="verdict-label">{{ 'Şüpheli' if result.is_fraud else 'Normal' }}</strong>
-                  <span>%{{ number(result.probability, 2) }}</span>
+                  <div class="verdict-name">{{ model_labels.get(name, name) }}{% if name == metrics.selected_model %} <em>karar veren</em>{% endif %}</div>
+                  <div class="verdict-line">
+                    <strong class="verdict-label">{{ 'Şüpheli' if result.is_fraud else 'Normal' }}</strong>
+                    <span>%{{ number(result.probability, 2) }}</span>
+                  </div>
+                  <div class="verdict-bar"><div style="width: {{ result.probability }}%"></div></div>
                   {% if sample %}
                     <span class="outcome">{{ '✓ Doğru karar' if result.is_fraud == sample.is_fraud else '✗ Yanlış karar' }}</span>
                   {% endif %}
@@ -75,44 +84,46 @@
       <section class="grid">
         <div class="column">
         <article class="card">
-          <p class="eyebrow">İŞLEM ANALİZİ</p>
           <h2>Yeni işlem kontrolü</h2>
           {% if model_ready %}
             <form id="prediction-form" method="post" action="{{ url_for('predict') }}">
               <p class="muted">Hızlıca denemek için veri setinden gerçek bir örnek seçin ya da değerleri kendiniz girin.</p>
-              <div class="form-actions">
+              <div class="samples">
                 {% for name, item in samples.items() %}
-                  <button class="secondary" type="button" data-sample="{{ name }}">{{ item.button }}</button>
+                  <button class="sample" type="button" data-sample="{{ name }}" aria-pressed="{{ 'true' if sample and sample == item else 'false' }}">
+                    {{ item.button }}
+                    <small>{{ item.hint }}</small>
+                  </button>
                 {% endfor %}
               </div>
               {% macro field(feature, label, required) %}
                 <label for="field-{{ feature }}">
-                  {{ label }}
+                  <span>{{ feature }}</span>{% if label %} · {{ label }}{% endif %}
                   <input id="field-{{ feature }}" type="number" step="any" name="{{ feature }}"
                          value="{{ submitted_values.get(feature, '') if submitted_values else '' }}"
                          placeholder="0"{{ ' required' if required }}>
                 </label>
               {% endmacro %}
-              {% set main_labels = {'Time': 'Time (ilk işlemden beri geçen saniye)', 'Amount': 'Amount (işlem tutarı)'} %}
+              {% set main_labels = {'Time': 'ilk işlemden beri geçen saniye', 'Amount': 'işlem tutarı'} %}
               <div class="fields main-fields">
                 {% for feature in features if feature in main_labels %}
                   {{ field(feature, main_labels[feature], true) }}
                 {% endfor %}
               </div>
               <details id="advanced-fields">
-                <summary>Gelişmiş alanlar (V1–V28)</summary>
+                <summary>Gelişmiş alanlar <span>V1–V28</span></summary>
                 <p class="muted">
                   Bu alanlar, kart sahiplerinin gizliliğini korumak için PCA ile dönüştürülmüş işlem özellikleridir;
                   tek başlarına bir anlam taşımazlar. Boş bırakılan alanlar 0 kabul edilir.
                 </p>
                 <div class="fields">
                   {% for feature in features if feature not in main_labels %}
-                    {{ field(feature, feature, false) }}
+                    {{ field(feature, '', false) }}
                   {% endfor %}
                 </div>
               </details>
               <div class="form-actions">
-                <button type="submit">İşlemi değerlendir</button>
+                <button type="submit" id="submit-form">İşlemi değerlendir</button>
                 <button class="secondary" type="button" id="clear-form">Temizle</button>
               </div>
             </form>
@@ -128,7 +139,6 @@
         {% if model_ready and metrics.thresholds %}
           {% set default = metrics.thresholds|selectattr('threshold', 'equalto', 50)|first %}
           <article class="card" id="threshold-card">
-            <p class="eyebrow">KARAR EŞİĞİ</p>
             <h2>Eşik değişirse ne olur?</h2>
             <p class="muted">
               Random Forest, olasılık bu eşiğe ulaştığında işlemi şüpheli sayar. Eşik düştükçe daha çok
@@ -140,8 +150,9 @@
               <button class="secondary compact" type="button" id="reset-threshold">%50'ye dön</button>
             </div>
             <input id="threshold" type="range" min="{{ metrics.thresholds[0].threshold }}" max="{{ metrics.thresholds[-1].threshold }}" step="5" value="50" autocomplete="off">
+            <div class="range-ends"><span>Daha çok yakala</span><span>Daha az yanlış alarm</span></div>
             <dl class="threshold-stats" aria-live="polite">
-              <div><dt>Yakalanan dolandırıcılık</dt><dd><span id="stat-caught">{{ default.caught }}</span> / {{ default.caught + default.missed }}</dd></div>
+              <div><dt>Yakalanan dolandırıcılık</dt><dd><span id="stat-caught">{{ default.caught }}</span> <small>/ {{ default.caught + default.missed }}</small></dd></div>
               <div><dt>Kaçırılan dolandırıcılık</dt><dd id="stat-missed">{{ default.missed }}</dd></div>
               <div><dt>Yanlış alarm</dt><dd id="stat-false">{{ default.false_alarms }}</dd></div>
             </dl>
@@ -154,7 +165,6 @@
         </div>
 
         <aside class="card">
-          <p class="eyebrow">MODEL ÖZETİ</p>
           <h2>Model performansı</h2>
           {% if metrics and metrics.models %}
             <table class="performance">
@@ -186,10 +196,12 @@
             <p class="muted">Metrikleri görmek için modeli eğitin.</p>
           {% endif %}
           {% if class_distribution %}
+            <div class="dataset">
             <h3>Veri seti</h3>
             <div class="distribution">
               <div><span>Normal işlem</span><strong>{{ '{:,}'.format(class_distribution.normal)|replace(',', '.') }}</strong></div>
               <div><span>Dolandırıcılık</span><strong>{{ class_distribution.fraud }}</strong></div>
+            </div>
             </div>
           {% endif %}
         </aside>
@@ -197,18 +209,38 @@
     </main>
     <script>
       const SAMPLES = {{ samples|tojson }};
+      function markSample(active) {
+        document.querySelectorAll("[data-sample]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button === active));
+        });
+      }
       document.querySelectorAll("[data-sample]").forEach((button) => {
         button.addEventListener("click", () => {
           const sample = SAMPLES[button.dataset.sample].values;
           document.querySelectorAll("#prediction-form input").forEach((input) => {
             input.value = sample[input.name] ?? 0;
           });
+          markSample(button);
         });
       });
       document.getElementById("clear-form")?.addEventListener("click", () => {
         document.querySelectorAll("#prediction-form input").forEach((input) => {
           input.value = "";
         });
+        markSample(null);
+      });
+      const form = document.getElementById("prediction-form");
+      const submitButton = document.getElementById("submit-form");
+      form?.addEventListener("input", () => markSample(null));
+      form?.addEventListener("submit", () => {
+        submitButton.disabled = true;
+        submitButton.textContent = "Değerlendiriliyor…";
+      });
+      // Tarayıcının geri düğmesiyle dönülünce düğme kilitli kalmasın.
+      window.addEventListener("pageshow", () => {
+        if (!submitButton) return;
+        submitButton.disabled = false;
+        submitButton.textContent = "İşlemi değerlendir";
       });
       const THRESHOLDS = {{ (metrics.thresholds if metrics else none)|default([], true)|tojson }};
       const slider = document.getElementById("threshold");

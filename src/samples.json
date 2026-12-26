@@ -1,6 +1,7 @@
 {
   "normal": {
     "button": "Normal örnek",
+    "hint": "Üç model de normal diyor",
     "is_fraud": false,
     "values": {
       "Time": 160760.0,
@@ -37,6 +38,7 @@
   },
   "fraud": {
     "button": "Şüpheli örnek",
+    "hint": "Gerçek bir dolandırıcılık",
     "is_fraud": true,
     "values": {
       "Time": 57007.0,
@@ -73,6 +75,7 @@
   },
   "disagreement": {
     "button": "Modeller ayrışıyor",
+    "hint": "Biri yanlış alarm veriyor",
     "is_fraud": false,
     "values": {
       "Time": 172435.0,
