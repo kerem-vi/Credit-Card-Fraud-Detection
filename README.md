@@ -71,6 +71,16 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
 
 ## 🚀 Kurulum ve Çalıştırma
 
+### 🌐 Kurulumsuz kullanım (web arayüzü)
+Uygulamayı kurulum yapmadan doğrudan tarayıcıdan kullanabilirsiniz:
+
+**👉 [Web arayüzünü açın](https://credit-card-fraud-detection-gtyp.onrender.com)**
+
+> [!NOTE]
+> Site ücretsiz sunucuda çalıştığı için bir süre kullanılmadığında uyku moduna geçer. İlk açılış bir dakika kadar sürebilir.
+
+### 🛠 Kendi bilgisayarınızda çalıştırma
+
 **Gereksinimler:** Python 3.11 ve Git
 
 ### 📥 1. Projeyi indirin
