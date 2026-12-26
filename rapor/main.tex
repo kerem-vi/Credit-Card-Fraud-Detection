@@ -137,7 +137,7 @@ Bunlara ek olarak Accuracy ve eşikten bağımsız ROC-AUC değerleri raporlanm�
 Geliştirilen FraudGuard uygulaması, model katmanı ile sunum katmanını birbirinden ayıran modüler bir yapıya sahiptir. Tasarım, Use Case, Class ve Activity diyagramlarıyla belgelenmiştir.
 
 \subsection{Kullanım Senaryoları}
-Şekil~\ref{fig:usecase}'de üç aktör yer almaktadır. Kullanıcı, işlem bilgilerini girerek tahmin alır ve model metriklerini görüntüler. API istemcisi, aynı tahmin hizmetine JSON biçiminde erişir ve servis durumunu sorgular. Geliştirici ise modelleri eğitir; eğitim sırasında modeller karşılaştırılır, sonuçlar ve modeller kaydedilir.
+Şekil~\ref{fig:usecase}'de üç aktör yer almaktadır. Kullanıcı, işlem bilgilerini girerek tahmin alır, isterse karar eşiğini değiştirerek sonucun nasıl etkilendiğini inceler ve model metriklerini görüntüler. API istemcisi, aynı tahmin hizmetine JSON biçiminde erişir ve servis durumunu sorgular. Geliştirici ise modelleri eğitir; eğitim sırasında modeller karşılaştırılır, sonuçlar ve modeller kaydedilir.
 
 \begin{figure}[!t]
 \centering
@@ -155,7 +155,7 @@ Geliştirilen FraudGuard uygulaması, model katmanı ile sunum katmanını birbi
 \end{figure*}
 
 \subsection{Tahmin Akışı}
-Bir işlemin değerlendirilme süreci Şekil~\ref{fig:activity}'te verilmiştir. Modelin hazır olmaması veya girdinin sayısal olmaması durumunda kullanıcı bilgilendirilir. Geçerli girdiler ön işlemeden geçirilir, dolandırıcılık olasılığı hesaplanır ve olasılık 0,5 veya üzerindeyse işlem şüpheli olarak etiketlenir.
+Bir işlemin değerlendirilme süreci Şekil~\ref{fig:activity}'te verilmiştir. Modelin hazır olmaması veya girdinin sayısal olmaması durumunda kullanıcı bilgilendirilir. Geçerli girdiler ön işlemeden geçirilir, dolandırıcılık olasılığı üç modelle ayrı ayrı hesaplanır. Nihai karar Random Forest modeline aittir: bu modelin olasılığı ($p_{RF}$) 0,5 veya üzerindeyse işlem şüpheli olarak etiketlenir. Diğer iki modelin kararları karşılaştırma amacıyla sonuçla birlikte sunulur.
 
 \begin{figure}[!t]
 \centering
@@ -164,12 +164,14 @@ Bir işlemin değerlendirilme süreci Şekil~\ref{fig:activity}'te verilmiştir.
 \end{figure}
 
 \subsection{Gerçekleştirim ve Dağıtım}
-Uygulama Python 3.11 ve Flask ile geliştirilmiş, Docker imajı hâline getirilerek Render platformunda yayımlanmıştır \cite{uygulama}. Kaynak kod GitHub üzerinde açık olarak paylaşılmaktadır \cite{repo}. Yayımlanan servis, ana dala yapılan her gönderimde GitHub Actions üzerinde çalışan Postman koleksiyonuyla otomatik olarak sınanmaktadır. Kullanıcı arayüzü Şekil~\ref{fig:arayuz}'te gösterilmiştir.
+Uygulama Python 3.11 ve Flask ile geliştirilmiş, Docker imajı hâline getirilerek Render platformunda yayımlanmıştır \cite{uygulama}. Kaynak kod GitHub üzerinde açık olarak paylaşılmaktadır \cite{repo}. Yayımlanan servis, ana dala yapılan her gönderimde GitHub Actions üzerinde çalışan Postman koleksiyonuyla otomatik olarak sınanmaktadır. 
+
+Kullanıcı arayüzünün sonuç bölümü Şekil~\ref{fig:arayuz}'te gösterilmiştir. Bu bölümde nihai karar, dolandırıcılık olasılığı, karar eşiği ve üç modelin kararı birlikte yer alır. Şekildeki işlem, test setinden alınan gerçek bir normal işlemdir; Logistic Regression bu işlem için yanlış alarm üretirken diğer iki model doğru karar vermiştir. Arayüzdeki eşik ayarı yalnızca görüntülenen Random Forest kararını etkiler, API 0,5 eşiğini kullanır.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{sekiller/arayuz.png}
-\caption{FraudGuard web arayüzünde şüpheli bulunan bir işlem}\label{fig:arayuz}
+\caption{FraudGuard web arayüzünde modellerin farklı karar verdiği bir işlem}\label{fig:arayuz}
 \end{figure}
 
 \section{BULGULAR}\label{sec:bulgular}
@@ -234,10 +236,27 @@ Random Forest & Ağırlık & 0,9610 & 0,7551 & 0,8457 \\
 \end{tabular}
 \end{table}
 
+Karar eşiğinin Random Forest sonuçlarına etkisi Tablo~\ref{tab:esik}'te özetlenmiştir. Eşik 0,25'e düşürüldüğünde yakalanan dolandırıcılık sayısı 81'den 88'e, yanlış alarm sayısı ise 12'den 45'e çıkmaktadır. Eşik 0,75'e yükseltildiğinde yanlış alarm sayısı 4'e inmekte, ancak 23 dolandırıcılık kaçırılmaktadır.
+
+\begin{table}[!t]
+\tblcap{Karar eşiğinin Random Forest sonuçlarına etkisi}\label{tab:esik}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Eşik} & \textbf{TP} & \textbf{FN} & \textbf{FP} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+0,25 & 88 & 10 & 45 & 0,6617 & 0,8980 & 0,7619 \\
+0,50 & 81 & 17 & 12 & 0,8710 & 0,8265 & 0,8482 \\
+0,75 & 75 & 23 & 4 & 0,9494 & 0,7653 & 0,8475 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{TARTIŞMA}\label{sec:tartisma}
 Bulgular, Accuracy metriğinin tek başına yeterli olmadığını göstermektedir. Üç modelin Accuracy değerleri 0,97'nin üzerindeyken F1 değerleri 0,1088 ile 0,8482 arasında değişmektedir. Benzer biçimde Logistic Regression en yüksek ROC-AUC değerine sahip olmasına rağmen ürettiği uyarıların yaklaşık \%94'ü yanlış alarmdır. Bu durum, dengesiz veride ROC tabanlı değerlendirmenin yanıltıcı olabileceğine ilişkin bulgularla \cite{saito2015} uyumludur.
 
-Model seçimi, hata türlerinin maliyetine bağlıdır. Kaçırılan bir dolandırıcılık doğrudan maddi kayba, yanlış alarm ise müşteri memnuniyetsizliğine ve inceleme yüküne yol açar. Uygulamada tahmin modeli olarak, en az yanlış alarmı üreten ve en yüksek F1 değerini veren Random Forest kullanılmaktadır. Bununla birlikte dolandırıcılıkların yaklaşık \%17'sini kaçırmaktadır; Recall değerinin öncelikli olduğu senaryolarda karar eşiğinin düşürülmesi değerlendirilmelidir.
+Model seçimi, hata türlerinin maliyetine bağlıdır. Kaçırılan bir dolandırıcılık doğrudan maddi kayba, yanlış alarm ise müşteri memnuniyetsizliğine ve inceleme yüküne yol açar. Uygulamada tahmin modeli olarak, en az yanlış alarmı üreten ve en yüksek F1 değerini veren Random Forest kullanılmaktadır. Bununla birlikte dolandırıcılıkların yaklaşık \%17'sini kaçırmaktadır; Recall değerinin öncelikli olduğu senaryolarda karar eşiğinin düşürülmesi değerlendirilebilir (Tablo~\ref{tab:esik}). Bu tablodaki değerler test setinden elde edildiği için eşik seçiminde kullanılmamış, varsayılan 0,5 değeri korunmuştur; uygun eşik ayrı bir doğrulama kümesiyle belirlenmelidir.
 
 SMOTE kullanımı Random Forest için bir ödünleşim sunmaktadır: 7 ek dolandırıcılık yakalanırken 9 ek yanlış alarm oluşmuştur. Kaçırılan bir dolandırıcılığın maliyeti genellikle yanlış alarmdan yüksek olduğundan bu ödünleşim uygulama açısından kabul edilebilir görülmüştür. Ancak test setinde yalnızca 98 dolandırıcılık bulunduğundan, bu büyüklükteki farklar ihtiyatla yorumlanmalıdır.
 

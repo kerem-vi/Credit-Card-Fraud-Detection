@@ -6,6 +6,7 @@
   \draw (-2.95,-6.1) rectangle (2.95,1.05);
   \node[font=\scriptsize\bfseries] at (0,.8) {FraudGuard Sistemi};
   \node[uc] (gir) at (-1.5,0) {İşlem bilgilerini\\gir};
+  \node[uc] (esi) at (1.55,0) {Karar eşiğini\\değiştir};
   \node[uc] (tah) at (-1.5,-1.45) {Dolandırıcılık\\tahmini al};
   \node[uc] (dog) at (1.55,-1.45) {Girdileri\\doğrula};
   \node[uc] (met) at (-1.5,-2.75) {Model metriklerini\\görüntüle};
@@ -22,6 +23,7 @@
   \draw (3.4,-3.2)--(api.east); \draw (3.4,-3.4)--(sag.east);
   \draw[inc] (tah)--node[lab]{«include»}(gir);
   \draw[inc] (tah)--node[lab]{«include»}(dog);
+  \draw[inc] (esi)--node[lab]{«extend»}(tah);
   \draw[inc] (api)--node[lab]{«include»}(dog);
   \draw[inc] (egi)--node[lab]{«include»}(kar);
   \draw[inc] (egi)--node[lab]{«include»}(kay);

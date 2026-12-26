@@ -160,7 +160,7 @@ Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/ma
 ## 📐 Proje Diyagramları ve Uygulama İşleyişi
 [📄 Proje Use Case Diyagramı (PDF)](ProjeUseCaseDiyagrami.pdf)
 
-* Bu diyagram, sistemin üç aktörünü ve kullanım senaryolarını göstermektedir. Kullanıcı işlem bilgilerini girerek dolandırıcılık tahmini alır ve model metriklerini görüntüler; API istemcisi aynı tahmin hizmetine JSON ile erişir ve servis durumunu sorgular; geliştirici ise modelleri eğitir, karşılaştırır ve sonuçları kaydeder.
+* Bu diyagram, sistemin üç aktörünü ve kullanım senaryolarını göstermektedir. Kullanıcı işlem bilgilerini girerek dolandırıcılık tahmini alır, karar eşiğini değiştirerek etkisini inceler ve model metriklerini görüntüler; API istemcisi aynı tahmin hizmetine JSON ile erişir ve servis durumunu sorgular; geliştirici ise modelleri eğitir, karşılaştırır ve sonuçları kaydeder.
 
 [📄 Proje Class Diyagramı (PDF)](ProjeClassDiyagrami.pdf)
 
@@ -168,7 +168,7 @@ Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/ma
 
 [📄 Proje Activity Diyagramı (PDF)](ProjeActivityDiyagrami.pdf)
 
-* Aktivite diyagramı, bir işlemin değerlendirilme sürecini adım adım göstermektedir. Modelin hazır olup olmadığı ve girdinin geçerliliği kontrol edildikten sonra ön işleme uygulanır, Random Forest ile dolandırıcılık olasılığı hesaplanır ve olasılık 0,5 veya üzerindeyse işlem şüpheli olarak etiketlenir.
+* Aktivite diyagramı, bir işlemin değerlendirilme sürecini adım adım göstermektedir. Modelin hazır olup olmadığı ve girdinin geçerliliği kontrol edildikten sonra ön işleme uygulanır, dolandırıcılık olasılığı üç modelle hesaplanır ve karar veren model olan Random Forest'ın olasılığı 0,5 veya üzerindeyse işlem şüpheli olarak etiketlenir.
 
 [📄 Uygulama İşleyişi (PDF)](Uygulamaİsleyisi.pdf)
 

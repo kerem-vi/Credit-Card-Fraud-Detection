@@ -3,7 +3,7 @@
   lab/.style={font=\scriptsize,fill=white,inner sep=1pt,align=center}]
   \node[cls,text width=4.5cm] (app) at (0,0) {%
     \makebox[\linewidth]{«module»}\\\makebox[\linewidth]{\textbf{app (Flask)}}
-    \nodepart{two}fraud\_model: FraudModel
+    \nodepart{two}fraud\_model: FraudModel\\SAMPLES: dict[str, dict]
     \nodepart{three}+ initialize\_model(): None\\+ dashboard()\quad\textit{GET /}\\+ train()\quad\textit{POST /train}\\+ predict()\quad\textit{POST /predict}\\+ health()\quad\textit{GET /api/health}\\+ api\_predict()\quad\textit{POST /api/predict}};
   \node[cls,text width=5cm] (fm) at (6.6,0) {%
     \makebox[\linewidth]{\textbf{FraudModel}}
