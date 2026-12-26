@@ -24,6 +24,7 @@
 ## 📑 İçindekiler
 
 - [✨ Özellikler](#-özellikler)
+- [🧰 Kullanılan Teknolojiler](#-kullanılan-teknolojiler)
 - [🚨 Problem](#-problem)
 - [👥 Hedef Kullanıcı](#-hedef-kullanıcı)
 - [🎯 Proje Amacı](#-proje-amacı)
@@ -48,6 +49,26 @@
 * **Hazır örnekler:** Modelin eğitimde görmediği gerçek işlemler tek tıkla denenir.
 * **Kendi değerleriniz:** Değerler elle girilebilir veya veri setinden kopyalanan bir satır yapıştırılabilir.
 * **REST API:** Aynı tahmin hizmetine JSON ile erişilebilir.
+
+---
+
+## 🧰 Kullanılan Teknolojiler
+
+| Teknoloji | Projedeki görevi |
+|:---|:---|
+| **Python 3.11** | Uygulamanın ve model kodunun yazıldığı dil |
+| **pandas** ve **NumPy** | Veri setinin okunması ve sayısal işlemler |
+| **scikit-learn** | Ön işleme, üç modelin eğitilmesi ve metriklerin hesaplanması |
+| **imbalanced-learn** | SMOTE ile eğitim verisindeki sınıf dengesizliğinin giderilmesi |
+| **joblib** | Eğitilmiş modellerin dosyaya kaydedilmesi ve yüklenmesi |
+| **Flask** | Web sayfasının ve REST API'nin sunulması |
+| **HTML, CSS ve JavaScript** | Web arayüzü; ek bir arayüz kütüphanesi kullanılmaz |
+| **Gunicorn** | Uygulamanın yayın ortamında çalıştırılması |
+| **Docker** | Uygulamanın her ortamda aynı şekilde çalışması için paketlenmesi |
+| **Render** | Canlı sitenin barındırılması |
+| **pytest**, **Postman** ve **Java** | Kodun ve yayındaki API'nin test edilmesi |
+| **GitHub Actions** | pytest ve Postman testlerinin otomatik çalıştırılması |
+| **LaTeX (IEEEtran)** | Makalenin ve diyagramların hazırlanması |
 
 ---
 
