@@ -15,6 +15,7 @@
 - [📌 Kapsam](#-kapsam)
 - [🚫 Kapsam Dışı](#-kapsam-dışı)
 - [📊 Veri Seti](#-veri-seti)
+- [📈 Model Performansları](#-model-performansları)
 - [🚀 Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
 - [📐 Proje Diyagramları ve Uygulama İşleyişi](#-proje-diyagramları-ve-uygulama-i̇şleyişi)
 - [📚 Literatür](#-literatür)
@@ -66,6 +67,23 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
 
 ## 📊 Veri Seti
 * [Kaggle Credit Card Fraud Detection Dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
+
+---
+
+## 📈 Model Performansları
+Üç model aynı eğitim/test ayrımıyla (%80 / %20) eğitilmiş ve 56.962 işlemlik test seti üzerinde ölçülmüştür. Her sütundaki en iyi değer kalın yazılmıştır.
+
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Logistic Regression | %97,55 | %6,10 | **%91,84** | %11,44 | **%97,21** |
+| Decision Tree | %99,36 | %18,29 | %78,57 | %29,67 | %89,17 |
+| 🏆 **Random Forest** | **%99,95** | **%96,10** | %75,51 | **%84,57** | %95,78 |
+
+* 🏆 **Random Forest**, en yüksek F1-Score ve Precision değerlerine sahiptir ve uygulamada kullanılan modeldir. Şüpheli dediği işlemlerin %96,10'u gerçekten dolandırıcılıktır.
+
+* 🔍 **Logistic Regression**, dolandırıcılıkların en büyük kısmını (%91,84) yakalar; ancak Precision değeri %6,10 olduğu için çok sayıda normal işlemi de şüpheli gösterir.
+
+* ⚖️ Veri seti dengesiz olduğu için Accuracy tek başına yanıltıcıdır; Precision, Recall ve F1-Score birlikte değerlendirilmelidir.
 
 ---
 
