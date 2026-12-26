@@ -72,17 +72,17 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
 ---
 
 ## 📈 Model Performansları
-Üç model aynı eğitim/test ayrımıyla (%80 / %20) eğitilmiş ve 56.962 işlemlik test seti üzerinde ölçülmüştür. Her sütundaki en iyi değer kalın yazılmıştır.
+Üç model aynı eğitim/test ayrımıyla (%80 / %20) eğitilmiş ve 56.962 işlemlik test seti üzerinde ölçülmüştür. Sınıf dengesizliği, yalnızca eğitim verisine uygulanan SMOTE yöntemiyle giderilmiştir. Her sütundaki en iyi değer kalın yazılmıştır.
 
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 |:---|:---:|:---:|:---:|:---:|:---:|
-| Logistic Regression | %97,55 | %6,10 | **%91,84** | %11,44 | **%97,21** |
-| Decision Tree | %99,36 | %18,29 | %78,57 | %29,67 | %89,17 |
-| Random Forest | **%99,95** | **%96,10** | %75,51 | **%84,57** | %95,78 |
+| Logistic Regression | %97,41 | %5,78 | **%91,84** | %10,88 | **%97,08** |
+| Decision Tree | %98,97 | %12,42 | %82,65 | %21,60 | %90,45 |
+| Random Forest | **%99,95** | **%87,10** | %82,65 | **%84,82** | %96,81 |
 
-* 🏆 **Random Forest**, en yüksek F1-Score ve Precision değerlerine sahiptir ve uygulamada kullanılan modeldir. Şüpheli dediği işlemlerin %96,10'u gerçekten dolandırıcılıktır.
+* 🏆 **Random Forest**, en yüksek F1-Score ve Precision değerlerine sahiptir ve uygulamada kullanılan modeldir. Dolandırıcılıkların %82,65'ini yakalar ve şüpheli dediği işlemlerin %87,10'u gerçekten dolandırıcılıktır.
 
-* 🔍 **Logistic Regression**, dolandırıcılıkların en büyük kısmını (%91,84) yakalar; ancak Precision değeri %6,10 olduğu için çok sayıda normal işlemi de şüpheli gösterir.
+* 🔍 **Logistic Regression**, dolandırıcılıkların en büyük kısmını (%91,84) yakalar; ancak Precision değeri %5,78 olduğu için çok sayıda normal işlemi de şüpheli gösterir.
 
 * ⚖️ Veri seti dengesiz olduğu için Accuracy tek başına yanıltıcıdır; Precision, Recall ve F1-Score birlikte değerlendirilmelidir.
 
@@ -164,7 +164,7 @@ Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/ma
 
 [📄 Proje Class Diyagramı (PDF)](ProjeClassDiyagrami.pdf)
 
-* Sınıf diyagramı, uygulamanın güncel kod yapısını göstermektedir. Merkezdeki FraudModel sınıfı modelin yüklenmesi, eğitilmesi, ölçülmesi ve tahmin üretmesinden sorumludur. Flask tabanlı app modülü HTTP isteklerini karşılayıp işi bu sınıfa devreder. Logistic Regression, Decision Tree ve Random Forest modellerinin her biri, ön işleme adımlarını da içeren ayrı bir Pipeline içinde saklanır.
+* Sınıf diyagramı, uygulamanın güncel kod yapısını göstermektedir. Merkezdeki FraudModel sınıfı modelin yüklenmesi, eğitilmesi, ölçülmesi ve tahmin üretmesinden sorumludur. Flask tabanlı app modülü HTTP isteklerini karşılayıp işi bu sınıfa devreder. Logistic Regression, Decision Tree ve Random Forest modellerinin her biri, ön işleme ve SMOTE adımlarını da içeren ayrı bir Pipeline içinde saklanır.
 
 [📄 Proje Activity Diyagramı (PDF)](ProjeActivityDiyagrami.pdf)
 

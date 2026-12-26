@@ -36,19 +36,19 @@
 \maketitle
 
 \begin{abstract}
-Dijital ödemelerin yaygınlaşması, kredi kartı dolandırıcılığının otomatik yöntemlerle tespit edilmesini zorunlu kılmaktadır. Bu çalışmada, 284.807 işlem içeren ve yalnızca \%0,17'si dolandırıcılık olan açık bir veri seti üzerinde Logistic Regression, Decision Tree ve Random Forest sınıflandırıcıları karşılaştırılmıştır. Sınıf dengesizliği, sınıf ağırlıklandırma yöntemiyle ele alınmış; modeller Accuracy, Precision, Recall, F1 ve ROC-AUC metrikleriyle değerlendirilmiştir. Random Forest, 0,9610 Precision ve 0,8457 F1 değeriyle en dengeli sonucu vermiştir. Logistic Regression ise 0,9184 ile en yüksek Recall değerine ulaşmış, ancak Precision değeri 0,0610'da kalmıştır. Seçilen model, web arayüzü ve REST API sunan bir Flask uygulamasına dönüştürülmüş ve bulut ortamında yayımlanmıştır.
+Dijital ödemelerin yaygınlaşması, kredi kartı dolandırıcılığının otomatik yöntemlerle tespit edilmesini zorunlu kılmaktadır. Bu çalışmada, 284.807 işlem içeren ve yalnızca \%0,17'si dolandırıcılık olan açık bir veri seti üzerinde Logistic Regression, Decision Tree ve Random Forest sınıflandırıcıları karşılaştırılmıştır. Sınıf dengesizliği, yalnızca eğitim verisine uygulanan SMOTE yöntemiyle giderilmiş; modeller Accuracy, Precision, Recall, F1 ve ROC-AUC metrikleriyle değerlendirilmiştir. Random Forest, 0,8710 Precision, 0,8265 Recall ve 0,8482 F1 değeriyle en dengeli sonucu vermiştir. Logistic Regression ise 0,9184 ile en yüksek Recall değerine ulaşmış, ancak Precision değeri 0,0578'de kalmıştır. Sınıf ağırlıklandırmaya kıyasla SMOTE, Random Forest modelinin Recall değerini 0,7551'den 0,8265'e yükseltmiş, buna karşılık Precision değerini düşürmüştür. Seçilen model, web arayüzü ve REST API sunan bir Flask uygulamasına dönüştürülmüş ve bulut ortamında yayımlanmıştır.
 \end{abstract}
 
 \begin{IEEEkeywords}
-kredi kartı dolandırıcılığı, makine öğrenmesi, dengesiz veri, rastgele orman, sınıflandırma
+kredi kartı dolandırıcılığı, makine öğrenmesi, dengesiz veri, SMOTE, rastgele orman, sınıflandırma
 \end{IEEEkeywords}
 
 {\renewcommand{\abstractname}{Abstract}\renewcommand{\IEEEkeywordsname}{Index Terms}%
 \begin{abstract}
-The growth of digital payments makes automated detection of credit card fraud a necessity. This study compares Logistic Regression, Decision Tree and Random Forest classifiers on a public dataset of 284,807 transactions, of which only 0.17\% are fraudulent. Class imbalance is addressed through class weighting, and the models are evaluated with accuracy, precision, recall, F1 and ROC-AUC. Random Forest gives the most balanced result, with a precision of 0.9610 and an F1 score of 0.8457. Logistic Regression reaches the highest recall, 0.9184, but its precision is only 0.0610. The selected model is served through a Flask application that provides a web interface and a REST API and is deployed in the cloud.
+The growth of digital payments makes automated detection of credit card fraud a necessity. This study compares Logistic Regression, Decision Tree and Random Forest classifiers on a public dataset of 284,807 transactions, of which only 0.17\% are fraudulent. Class imbalance is addressed with SMOTE, applied to the training data only, and the models are evaluated with accuracy, precision, recall, F1 and ROC-AUC. Random Forest gives the most balanced result, with a precision of 0.8710, a recall of 0.8265 and an F1 score of 0.8482. Logistic Regression reaches the highest recall, 0.9184, but its precision is only 0.0578. Compared with class weighting, SMOTE raises the recall of Random Forest from 0.7551 to 0.8265 at the cost of lower precision. The selected model is served through a Flask application that provides a web interface and a REST API and is deployed in the cloud.
 \end{abstract}
 \begin{IEEEkeywords}
-credit card fraud, machine learning, imbalanced data, random forest, classification
+credit card fraud, machine learning, imbalanced data, SMOTE, random forest, classification
 \end{IEEEkeywords}}
 
 \section{GİRİŞ}
@@ -59,6 +59,7 @@ Problemin temel güçlüğü sınıf dengesizliğidir. Dolandırıcılık işlem
 Bu çalışmanın katkıları şunlardır:
 \begin{itemize}
 \item Üç denetimli sınıflandırıcının aynı ön işleme adımları ve aynı test verisi üzerinde karşılaştırılması,
+\item SMOTE ile sınıf ağırlıklandırmanın aynı koşullarda karşılaştırılması,
 \item Sonuçların, dengesiz veriye uygun metriklerle ve hata sayılarıyla birlikte yorumlanması,
 \item Seçilen modelin web arayüzü ve REST API üzerinden kullanılabilen, yayımlanmış bir uygulamaya dönüştürülmesi.
 \end{itemize}
@@ -68,7 +69,7 @@ Makalenin devamında Bölüm~\ref{sec:ilgili} ilgili çalışmaları, Bölüm~\r
 \section{İLGİLİ ÇALIŞMALAR}\label{sec:ilgili}
 Altan ve Zafer \cite{altan2024}, kamu sermayeli bir bankanın kredi kartı işlemleri üzerinde denetimli öğrenme algoritmalarını karşılaştırmış ve en yüksek doğruluk oranını \%93,1 ile karar ağacından elde etmiştir; lojistik regresyonun doğruluk oranı \%92,5'tir. Çilburunoğlu \cite{cilburunoglu2023}, yüksek lisans tezinde makine öğrenmesi ve derin öğrenme yöntemlerini karşılaştırmış, karar ağacı ve rastgele orman modellerinin yüksek doğruluk ve dengeli sonuçlar verdiğini bildirmiştir. Altay \cite{altay2026} ise kartlı ödeme dolandırıcılığının türlerini sınıflandırmış ve çok katmanlı bir önleme çerçevesi önermiştir.
 
-Dengesiz veri için literatürde veri düzeyinde ve algoritma düzeyinde çözümler bulunmaktadır. Azınlık sınıfından yapay örnekler üreten SMOTE \cite{chawla2002} veri düzeyindeki yöntemlerin en bilinenlerindendir. Dal Pozzolo ve diğerleri \cite{dalpozzolo2015}, çoğunluk sınıfından örnek azaltmanın modelin ürettiği olasılıkları etkilediğini göstermiş ve bir kalibrasyon yöntemi önermiştir. Saito ve Rehmsmeier \cite{saito2015}, dengesiz veri setlerinde Precision-Recall eğrisinin ROC eğrisinden daha bilgilendirici olduğunu ortaya koymuştur. Bu çalışmada, eğitim verisine yapay örnek eklemeyen sınıf ağırlıklandırma yaklaşımı tercih edilmiş ve değerlendirmede Precision, Recall ve F1 metrikleri öne çıkarılmıştır.
+Dengesiz veri için literatürde veri düzeyinde ve algoritma düzeyinde çözümler bulunmaktadır. Azınlık sınıfından yapay örnekler üreten SMOTE \cite{chawla2002} veri düzeyindeki yöntemlerin en bilinenlerindendir. Dal Pozzolo ve diğerleri \cite{dalpozzolo2015}, çoğunluk sınıfından örnek azaltmanın modelin ürettiği olasılıkları etkilediğini göstermiş ve bir kalibrasyon yöntemi önermiştir. Saito ve Rehmsmeier \cite{saito2015}, dengesiz veri setlerinde Precision-Recall eğrisinin ROC eğrisinden daha bilgilendirici olduğunu ortaya koymuştur. Bu çalışmada SMOTE yöntemi kullanılmış, algoritma düzeyindeki sınıf ağırlıklandırma yaklaşımıyla karşılaştırılmış ve değerlendirmede Precision, Recall ve F1 metrikleri öne çıkarılmıştır.
 
 \section{MATERYAL VE YÖNTEM}\label{sec:yontem}
 \subsection{Veri Seti}
@@ -90,15 +91,17 @@ Toplam & 284.807 & \%100 & 56.962 \\
 \end{table}
 
 \subsection{Ön İşleme}
-Veri seti, sınıf oranları korunarak \%80 eğitim ve \%20 test olarak ayrılmıştır. Eksik değerler medyan ile doldurulmuş, bütün öznitelikler ortalaması 0, standart sapması 1 olacak biçimde ölçeklendirilmiştir. Bu adımlar sınıflandırıcı ile aynı scikit-learn \cite{pedregosa2011} \textit{Pipeline} nesnesinde birleştirilmiştir. Böylece medyan ve ölçekleme parametreleri yalnızca eğitim verisinden öğrenilmekte, test verisinden eğitime bilgi sızması önlenmektedir.
+Veri seti, sınıf oranları korunarak \%80 eğitim ve \%20 test olarak ayrılmıştır. Eksik değerler medyan ile doldurulmuş, bütün öznitelikler ortalaması 0, standart sapması 1 olacak biçimde ölçeklendirilmiştir. Bu adımlar sınıflandırıcı ile aynı \textit{Pipeline} nesnesinde birleştirilmiştir. Gerçekleştirimde scikit-learn \cite{pedregosa2011} ve imbalanced-learn \cite{lemaitre2017} kütüphaneleri kullanılmıştır. Böylece medyan ve ölçekleme parametreleri yalnızca eğitim verisinden öğrenilmekte, test verisinden eğitime bilgi sızması önlenmektedir.
 
 \subsection{Sınıf Dengesizliği}
-Dengesizlik, sınıf ağırlıklandırma ile ele alınmıştır. $n$ eğitim örneği sayısı, $K$ sınıf sayısı ve $n_j$, $j$ sınıfındaki örnek sayısı olmak üzere sınıf ağırlığı (\ref{eq:agirlik}) ile hesaplanır:
+Dengesizlik, SMOTE \cite{chawla2002} ile giderilmiştir. Yöntem, azınlık sınıfındaki bir $x_i$ örneği ile bu örneğin aynı sınıftaki en yakın $k$ komşusundan rastgele seçilen $x_{z}$ arasında (\ref{eq:smote}) ile yapay bir örnek üretir:
 \begin{equation}
-w_j = \frac{n}{K\, n_j}
-\label{eq:agirlik}
+x_{\mathrm{yeni}} = x_i + \lambda\,(x_{z} - x_i), \qquad \lambda \in [0,1]
+\label{eq:smote}
 \end{equation}
-Bu yaklaşımda azınlık sınıfındaki hatalar eğitim sırasında daha yüksek maliyetle değerlendirilir ve yapay örnek üretilmez.
+Çalışmada $k=5$ alınmış ve eğitim verisindeki dolandırıcılık örneklerinin sayısı 394'ten 227.451'e çıkarılarak iki sınıf eşitlenmiştir. SMOTE, komşuluk hesabı uzaklığa dayandığı için ölçeklemeden sonra ve yalnızca eğitim verisine uygulanmıştır. Test verisi özgün sınıf dağılımını korumaktadır; tahmin aşamasında da yapay örnek üretilmez.
+
+Karşılaştırma amacıyla modeller, aynı veri ayrımı ve parametrelerle SMOTE yerine sınıf ağırlıklandırma kullanılarak da eğitilmiştir. Bu yaklaşımda azınlık sınıfındaki hatalar, sınıf sıklığıyla ters orantılı bir ağırlıkla değerlendirilir.
 
 \subsection{Sınıflandırma Modelleri}
 Karşılaştırılan modeller ve kullanılan parametreler Tablo~\ref{tab:param}'de gösterilmiştir. Logistic Regression doğrusal bir temel model, Decision Tree ise yorumlanabilir kurallar üreten bir modeldir. Random Forest \cite{breiman2001}, rastgele örneklem ve öznitelik alt kümeleriyle eğitilen çok sayıda ağacın çıktısını birleştirerek tek bir ağacın aşırı öğrenme eğilimini azaltır. Bütün modellerde rastgelelik tohumu 42, karar eşiği 0,5 olarak belirlenmiştir.
@@ -113,7 +116,7 @@ Karşılaştırılan modeller ve kullanılan parametreler Tablo~\ref{tab:param}'
 Logistic Regression & En fazla 1000 iterasyon \\
 Decision Tree & En fazla 12 derinlik \\
 Random Forest & 120 ağaç \\
-Ortak & Dengeli sınıf ağırlığı, tohum = 42 \\
+Ortak & SMOTE ($k=5$), tohum = 42 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -143,7 +146,7 @@ Geliştirilen FraudGuard uygulaması, model katmanı ile sunum katmanını birbi
 \end{figure}
 
 \subsection{Sınıf Yapısı}
-Şekil~\ref{fig:class}'de görüldüğü üzere sistemin merkezinde \textit{FraudModel} sınıfı bulunur. Bu sınıf modelin yüklenmesi, eğitilmesi, ölçülmesi ve tahmin üretmesinden sorumludur. Flask tabanlı \textit{app} modülü yalnızca HTTP isteklerini karşılar ve işi \textit{FraudModel} nesnesine devreder. Üç sınıflandırıcının her biri, ön işleme adımlarını da içeren ayrı bir \textit{Pipeline} içinde saklanır.
+Şekil~\ref{fig:class}'de görüldüğü üzere sistemin merkezinde \textit{FraudModel} sınıfı bulunur. Bu sınıf modelin yüklenmesi, eğitilmesi, ölçülmesi ve tahmin üretmesinden sorumludur. Flask tabanlı \textit{app} modülü yalnızca HTTP isteklerini karşılar ve işi \textit{FraudModel} nesnesine devreder. Üç sınıflandırıcının her biri, ön işleme ve SMOTE adımlarını da içeren ayrı bir \textit{Pipeline} içinde saklanır.
 
 \begin{figure*}[!t]
 \centering
@@ -173,16 +176,16 @@ Uygulama Python 3.11 ve Flask ile geliştirilmiş, Docker imajı hâline getiril
 Modellerin 56.962 işlemlik test setindeki başarımları Tablo~\ref{tab:sonuc}'te, karşılaştırmalı grafik Şekil~\ref{fig:grafik}'te sunulmuştur.
 
 \begin{table}[!t]
-\tblcap{Modellerin test seti başarımları (en iyi değerler kalın)}\label{tab:sonuc}
+\tblcap{SMOTE ile eğitilen modellerin test seti başarımları (en iyi değerler kalın)}\label{tab:sonuc}
 \centering
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lccccc}
 \toprule
 \textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} \\
 \midrule
-Logistic Reg. & 0,9755 & 0,0610 & \textbf{0,9184} & 0,1144 & \textbf{0,9721} \\
-Decision Tree & 0,9936 & 0,1829 & 0,7857 & 0,2967 & 0,8917 \\
-Random Forest & \textbf{0,9995} & \textbf{0,9610} & 0,7551 & \textbf{0,8457} & 0,9578 \\
+Logistic Reg. & 0,9741 & 0,0578 & \textbf{0,9184} & 0,1088 & \textbf{0,9708} \\
+Decision Tree & 0,9897 & 0,1242 & 0,8265 & 0,2160 & 0,9045 \\
+Random Forest & \textbf{0,9995} & \textbf{0,8710} & 0,8265 & \textbf{0,8482} & 0,9681 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -193,7 +196,7 @@ Random Forest & \textbf{0,9995} & \textbf{0,9610} & 0,7551 & \textbf{0,8457} & 0
 \caption{Modellerin metriklere göre karşılaştırılması}\label{fig:grafik}
 \end{figure}
 
-Tablo~\ref{tab:hata}, bu metriklerden hesaplanan hata sayılarını göstermektedir. Test setindeki 98 dolandırıcılık işleminin 90'ını Logistic Regression, 77'sini Decision Tree, 74'ünü Random Forest yakalamıştır. Buna karşılık Random Forest yalnızca 3 normal işlemi şüpheli göstermiş; bu sayı Decision Tree için 344, Logistic Regression için yaklaşık 1.385 olmuştur.
+Tablo~\ref{tab:hata}, modellerin hata sayılarını göstermektedir. Test setindeki 98 dolandırıcılık işleminin 90'ını Logistic Regression, 81'ini Decision Tree ve Random Forest yakalamıştır. Buna karşılık Random Forest yalnızca 12 normal işlemi şüpheli göstermiş; bu sayı Decision Tree için 571, Logistic Regression için 1.467 olmuştur.
 
 \begin{table}[!t]
 \tblcap{Test setindeki 98 dolandırıcılık işlemi için hata sayıları}\label{tab:hata}
@@ -202,17 +205,41 @@ Tablo~\ref{tab:hata}, bu metriklerden hesaplanan hata sayılarını göstermekte
 \toprule
 \textbf{Model} & \textbf{TP} & \textbf{FN} & \textbf{FP} \\
 \midrule
-Logistic Regression & 90 & 8 & $\approx$1.385 \\
-Decision Tree & 77 & 21 & 344 \\
-Random Forest & 74 & 24 & 3 \\
+Logistic Regression & 90 & 8 & 1.467 \\
+Decision Tree & 81 & 17 & 571 \\
+Random Forest & 81 & 17 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SMOTE ile sınıf ağırlıklandırmanın karşılaştırması Tablo~\ref{tab:smote}'te verilmiştir. SMOTE, Random Forest modelinin Recall değerini 0,7551'den 0,8265'e çıkarmış; Precision değeri ise 0,9610'dan 0,8710'a gerilemiştir. Yakalanan dolandırıcılık sayısı 74'ten 81'e, yanlış alarm sayısı 3'ten 12'ye yükselmiştir. F1 değerindeki artış (0,8457'den 0,8482'ye) çok sınırlıdır. Diğer iki modelde Precision düştüğü için F1 değeri azalmıştır.
+
+\begin{table}[!t]
+\tblcap{Sınıf ağırlıklandırma ve SMOTE sonuçlarının karşılaştırılması}\label{tab:smote}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Model} & \textbf{Yöntem} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Logistic Reg. & Ağırlık & 0,0610 & 0,9184 & 0,1144 \\
+              & SMOTE   & 0,0578 & 0,9184 & 0,1088 \\
+\midrule
+Decision Tree & Ağırlık & 0,1829 & 0,7857 & 0,2967 \\
+              & SMOTE   & 0,1242 & 0,8265 & 0,2160 \\
+\midrule
+Random Forest & Ağırlık & 0,9610 & 0,7551 & 0,8457 \\
+              & SMOTE   & 0,8710 & 0,8265 & 0,8482 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{TARTIŞMA}\label{sec:tartisma}
-Bulgular, Accuracy metriğinin tek başına yeterli olmadığını göstermektedir. Üç modelin Accuracy değerleri 0,97'nin üzerindeyken F1 değerleri 0,1144 ile 0,8457 arasında değişmektedir. Benzer biçimde Logistic Regression en yüksek ROC-AUC değerine sahip olmasına rağmen ürettiği uyarıların yaklaşık \%94'ü yanlış alarmdır. Bu durum, dengesiz veride ROC tabanlı değerlendirmenin yanıltıcı olabileceğine ilişkin bulgularla \cite{saito2015} uyumludur.
+Bulgular, Accuracy metriğinin tek başına yeterli olmadığını göstermektedir. Üç modelin Accuracy değerleri 0,97'nin üzerindeyken F1 değerleri 0,1088 ile 0,8482 arasında değişmektedir. Benzer biçimde Logistic Regression en yüksek ROC-AUC değerine sahip olmasına rağmen ürettiği uyarıların yaklaşık \%94'ü yanlış alarmdır. Bu durum, dengesiz veride ROC tabanlı değerlendirmenin yanıltıcı olabileceğine ilişkin bulgularla \cite{saito2015} uyumludur.
 
-Model seçimi, hata türlerinin maliyetine bağlıdır. Kaçırılan bir dolandırıcılık doğrudan maddi kayba, yanlış alarm ise müşteri memnuniyetsizliğine ve inceleme yüküne yol açar. Uygulamada tahmin modeli olarak, en az yanlış alarmı üreten ve en yüksek F1 değerini veren Random Forest kullanılmaktadır. Bununla birlikte dolandırıcılıkların yaklaşık \%24'ünü kaçırmaktadır; Recall değerinin öncelikli olduğu senaryolarda karar eşiğinin düşürülmesi değerlendirilmelidir.
+Model seçimi, hata türlerinin maliyetine bağlıdır. Kaçırılan bir dolandırıcılık doğrudan maddi kayba, yanlış alarm ise müşteri memnuniyetsizliğine ve inceleme yüküne yol açar. Uygulamada tahmin modeli olarak, en az yanlış alarmı üreten ve en yüksek F1 değerini veren Random Forest kullanılmaktadır. Bununla birlikte dolandırıcılıkların yaklaşık \%17'sini kaçırmaktadır; Recall değerinin öncelikli olduğu senaryolarda karar eşiğinin düşürülmesi değerlendirilmelidir.
+
+SMOTE kullanımı Random Forest için bir ödünleşim sunmaktadır: 7 ek dolandırıcılık yakalanırken 9 ek yanlış alarm oluşmuştur. Kaçırılan bir dolandırıcılığın maliyeti genellikle yanlış alarmdan yüksek olduğundan bu ödünleşim uygulama açısından kabul edilebilir görülmüştür. Ancak test setinde yalnızca 98 dolandırıcılık bulunduğundan, bu büyüklükteki farklar ihtiyatla yorumlanmalıdır.
 
 Çalışmanın başlıca sınırlılıkları şunlardır:
 \begin{itemize}
@@ -224,9 +251,9 @@ Model seçimi, hata türlerinin maliyetine bağlıdır. Kaçırılan bir doland�
 \end{itemize}
 
 \section{SONUÇ}\label{sec:sonuc}
-Bu çalışmada kredi kartı dolandırıcılığının tespiti için üç sınıflandırıcı karşılaştırılmış ve en başarılı bulunan model çalışan bir web uygulamasına dönüştürülmüştür. Random Forest, 0,9610 Precision ve 0,8457 F1 ile yanlış alarm ve yakalama oranı arasında en iyi dengeyi sağlamıştır. Gelecek çalışmalarda çapraz doğrulama ve hiperparametre optimizasyonu yapılması, SMOTE ile sınıf ağırlıklandırmanın karşılaştırılması ve karar eşiğinin maliyete duyarlı biçimde belirlenmesi planlanmaktadır.
+Bu çalışmada kredi kartı dolandırıcılığının tespiti için üç sınıflandırıcı karşılaştırılmış ve en başarılı bulunan model çalışan bir web uygulamasına dönüştürülmüştür. SMOTE ile eğitilen Random Forest, 0,8710 Precision, 0,8265 Recall ve 0,8482 F1 ile yanlış alarm ve yakalama oranı arasında en iyi dengeyi sağlamıştır. SMOTE, sınıf ağırlıklandırmaya göre Recall değerini artırmış, F1 değerini ise belirgin biçimde değiştirmemiştir. Gelecek çalışmalarda çapraz doğrulama ve hiperparametre optimizasyonu yapılması, farklı yeniden örnekleme yöntemlerinin denenmesi ve karar eşiğinin maliyete duyarlı biçimde belirlenmesi planlanmaktadır.
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{12}
 \bibitem{altay2026} A.~Altay, ``Kartlı ödeme sistemlerinde dolandırıcılık: Türler, tehdit analizi ve önleme stratejileri,'' \textit{Parion Akademik Bakış Dergisi}, c.~5, s.~2, ss.~106--132, 2026.
 \bibitem{altan2024} G.~Altan ve M.~R. Zafer, ``Denetimli makine öğrenmesi yöntemleri ile kredi kartı sahteciliğini tahmin etme: Karşılaştırmalı analiz,'' \textit{İktisat Politikası Araştırmaları Dergisi}, c.~11, s.~2, ss.~242--262, 2024, doi: 10.26650/JEPR1433315.
 \bibitem{cilburunoglu2023} K.~Çilburunoğlu, ``Kredi kartı dolandırıcılık tespitinde makine öğrenme algoritmalarının karşılaştırmalı analizi,'' Yüksek lisans tezi, İstanbul Gedik Üniversitesi, İstanbul, Türkiye, 2023.
@@ -235,6 +262,7 @@ Bu çalışmada kredi kartı dolandırıcılığının tespiti için üç sını
 \bibitem{saito2015} T.~Saito ve M.~Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \textit{PLoS ONE}, c.~10, s.~3, e0118432, 2015, doi: 10.1371/journal.pone.0118432.
 \bibitem{kaggle} Machine Learning Group -- ULB, ``Credit card fraud detection,'' Kaggle. [Çevrim içi]. Erişim: \url{https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud}
 \bibitem{pedregosa2011} F.~Pedregosa \textit{ve diğerleri}, ``Scikit-learn: Machine learning in Python,'' \textit{Journal of Machine Learning Research}, c.~12, ss.~2825--2830, 2011.
+\bibitem{lemaitre2017} G.~Lemaître, F.~Nogueira ve C.~K. Aridas, ``Imbalanced-learn: A Python toolbox to tackle the curse of imbalanced datasets in machine learning,'' \textit{Journal of Machine Learning Research}, c.~18, s.~17, ss.~1--5, 2017.
 \bibitem{breiman2001} L.~Breiman, ``Random forests,'' \textit{Machine Learning}, c.~45, s.~1, ss.~5--32, 2001, doi: 10.1023/A:1010933404324.
 \bibitem{uygulama} ``FraudGuard web uygulaması.'' [Çevrim içi]. Erişim: \url{https://credit-card-fraud-detection-gtyp.onrender.com}
 \bibitem{repo} ``Credit-Card-Fraud-Detection kaynak kodu,'' GitHub. [Çevrim içi]. Erişim: \url{https://github.com/kerem-vi/Credit-Card-Fraud-Detection}

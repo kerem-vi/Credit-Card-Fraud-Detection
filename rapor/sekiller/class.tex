@@ -10,8 +10,8 @@
     \nodepart{two}+ pipeline: Pipeline | None\\+ pipelines: dict[str, Pipeline]\\+ feature\_names: list[str]\\+ metrics: dict[str, Any]\\+ class\_distribution: dict[str, int]\\+ model\_path: Path
     \nodepart{three}+ load(): bool\\+ train(data\_path: Path): dict\\+ predict(values: dict): dict\\-- \_metrics(target, predictions,\\\quad probabilities): dict};
   \node[cls,text width=3.5cm] (pl) at (13,0) {%
-    \makebox[\linewidth]{«scikit-learn»}\\\makebox[\linewidth]{\textbf{Pipeline}}
-    \nodepart{two}preprocessor: ColumnTransformer\\classifier
+    \makebox[\linewidth]{«imbalanced-learn»}\\\makebox[\linewidth]{\textbf{Pipeline}}
+    \nodepart{two}preprocessor: ColumnTransformer\\smote: SMOTE\\classifier
     \nodepart{three}+ fit(X, y)\\+ predict\_proba(X)};
   \node[cls,rectangle split parts=2,text width=4.5cm] (tr) at (0,-3.6) {%
     \makebox[\linewidth]{«script»}\\\makebox[\linewidth]{\textbf{scripts/train.py}}
