@@ -28,5 +28,121 @@
       "f1": 0.8482,
       "roc_auc": 0.9681
     }
-  }
+  },
+  "thresholds": [
+    {
+      "threshold": 5,
+      "caught": 88,
+      "missed": 10,
+      "false_alarms": 720
+    },
+    {
+      "threshold": 10,
+      "caught": 88,
+      "missed": 10,
+      "false_alarms": 209
+    },
+    {
+      "threshold": 15,
+      "caught": 88,
+      "missed": 10,
+      "false_alarms": 97
+    },
+    {
+      "threshold": 20,
+      "caught": 88,
+      "missed": 10,
+      "false_alarms": 61
+    },
+    {
+      "threshold": 25,
+      "caught": 88,
+      "missed": 10,
+      "false_alarms": 45
+    },
+    {
+      "threshold": 30,
+      "caught": 86,
+      "missed": 12,
+      "false_alarms": 37
+    },
+    {
+      "threshold": 35,
+      "caught": 85,
+      "missed": 13,
+      "false_alarms": 31
+    },
+    {
+      "threshold": 40,
+      "caught": 84,
+      "missed": 14,
+      "false_alarms": 25
+    },
+    {
+      "threshold": 45,
+      "caught": 82,
+      "missed": 16,
+      "false_alarms": 16
+    },
+    {
+      "threshold": 50,
+      "caught": 81,
+      "missed": 17,
+      "false_alarms": 12
+    },
+    {
+      "threshold": 55,
+      "caught": 79,
+      "missed": 19,
+      "false_alarms": 10
+    },
+    {
+      "threshold": 60,
+      "caught": 78,
+      "missed": 20,
+      "false_alarms": 9
+    },
+    {
+      "threshold": 65,
+      "caught": 77,
+      "missed": 21,
+      "false_alarms": 7
+    },
+    {
+      "threshold": 70,
+      "caught": 76,
+      "missed": 22,
+      "false_alarms": 5
+    },
+    {
+      "threshold": 75,
+      "caught": 75,
+      "missed": 23,
+      "false_alarms": 4
+    },
+    {
+      "threshold": 80,
+      "caught": 75,
+      "missed": 23,
+      "false_alarms": 3
+    },
+    {
+      "threshold": 85,
+      "caught": 70,
+      "missed": 28,
+      "false_alarms": 2
+    },
+    {
+      "threshold": 90,
+      "caught": 66,
+      "missed": 32,
+      "false_alarms": 2
+    },
+    {
+      "threshold": 95,
+      "caught": 59,
+      "missed": 39,
+      "false_alarms": 1
+    }
+  ]
 }

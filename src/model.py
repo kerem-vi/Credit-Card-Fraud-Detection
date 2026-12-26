@@ -31,6 +31,7 @@ MODEL_DIR = PROJECT_ROOT / "models"
 MODEL_PATH = MODEL_DIR / "fraud_model.joblib"
 METRICS_PATH = MODEL_DIR / "metrics.json"
 RANDOM_STATE = 42
+THRESHOLDS = range(5, 100, 5)
 
 
 def build_candidates() -> dict[str, Any]:
@@ -75,6 +76,24 @@ def build_pipeline(numeric_features: list[str], classifier: Any) -> ImbalancedPi
             ("classifier", classifier),
         ]
     )
+
+
+def build_threshold_curve(target: Any, probabilities: Any) -> list[dict[str, int]]:
+    """Count caught frauds and false alarms at each decision threshold (percent)."""
+    actual = pd.Series(target).to_numpy() == 1
+    scores = (pd.Series(probabilities) * 100).round(2).to_numpy()
+    curve = []
+    for threshold in THRESHOLDS:
+        flagged = scores >= threshold
+        curve.append(
+            {
+                "threshold": threshold,
+                "caught": int((flagged & actual).sum()),
+                "missed": int((~flagged & actual).sum()),
+                "false_alarms": int((flagged & ~actual).sum()),
+            }
+        )
+    return curve
 
 
 class FraudModel:
@@ -138,6 +157,8 @@ class FraudModel:
                 y_test, predictions, probabilities
             )
             self.pipelines[name] = pipeline
+            if name == "random_forest":
+                threshold_curve = build_threshold_curve(y_test, probabilities)
 
         self.pipeline = self.pipelines["random_forest"]
         selected_metrics = comparison["random_forest"].copy()
@@ -146,6 +167,7 @@ class FraudModel:
             **selected_metrics,
             "selected_model": "random_forest",
             "models": comparison,
+            "thresholds": threshold_curve,
         }
 
         MODEL_DIR.mkdir(exist_ok=True)

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+from pathlib import Path
 
 from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 
@@ -10,6 +12,10 @@ from src.model import DATA_PATH, FraudModel
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "local-development-key")
 fraud_model = FraudModel()
+# Veri setinin test bölümünden alınmış, modelin eğitimde görmediği gerçek işlemler.
+SAMPLES = json.loads(
+    (Path(__file__).parent / "src" / "samples.json").read_text(encoding="utf-8")
+)
 
 
 def initialize_model() -> None:
@@ -30,6 +36,7 @@ def dashboard():
         metrics=fraud_model.metrics,
         class_distribution=fraud_model.class_distribution,
         features=fraud_model.feature_names,
+        samples=SAMPLES,
         model_path=str(fraud_model.model_path),
     )
 
@@ -57,12 +64,15 @@ def predict():
             if key in fraud_model.feature_names and value.strip()
         }
         result = fraud_model.predict(values)
+        sample = next((s for s in SAMPLES.values() if s["values"] == values), None)
         return render_template(
             "index.html",
             model_ready=True,
             metrics=fraud_model.metrics,
             class_distribution=fraud_model.class_distribution,
             features=fraud_model.feature_names,
+            samples=SAMPLES,
+            sample=sample,
             prediction=result,
             submitted_values=values,
             model_path=str(fraud_model.model_path),

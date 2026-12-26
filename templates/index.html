@@ -29,33 +29,42 @@
       {% endwith %}
 
       {% if prediction %}
-        <section class="prediction {{ 'fraud' if prediction.is_fraud else 'normal' }}">
+        <section id="prediction" class="prediction {{ 'fraud' if prediction.is_fraud else 'normal' }}"
+                 data-probability="{{ prediction.probability }}">
           <div class="prediction-head">
             <div>
               <p class="eyebrow">TAHMİN SONUCU</p>
-              <h2>{{ prediction.label }}</h2>
+              <h2 id="prediction-label">{{ prediction.label }}</h2>
             </div>
             <div class="score">%{{ number(prediction.probability, 2) }}</div>
           </div>
-          <div class="gauge" role="img" aria-label="Dolandırıcılık olasılığı yüzde {{ number(prediction.probability, 2) }}, eşik yüzde 50">
+          <div class="gauge" role="img" aria-label="Dolandırıcılık olasılığı yüzde {{ number(prediction.probability, 2) }}">
             <div class="gauge-track"><div class="gauge-fill" style="width: {{ prediction.probability }}%"></div></div>
-            <span class="gauge-threshold">Eşik %50</span>
+            <span class="gauge-threshold">Eşik %<span data-threshold>50</span></span>
           </div>
-          <p class="explanation">
+          <p class="explanation" id="explanation">
             {% if prediction.is_fraud %}
               Dolandırıcılık olasılığı %50 eşiğine ulaştığı için bu işlem şüpheli olarak işaretlendi.
             {% else %}
               Dolandırıcılık olasılığı %50 eşiğinin altında kaldığı için bu işlem normal kabul edildi.
             {% endif %}
           </p>
+          {% if sample %}
+            <p class="actual">Veri setindeki gerçek etiketi: <strong>{{ 'dolandırıcılık' if sample.is_fraud else 'normal' }}</strong></p>
+          {% endif %}
           {% if prediction.models|length > 1 %}
             <h3>Üç modelin kararı</h3>
             <div class="verdicts">
               {% for name, result in prediction.models.items() %}
-                <div class="verdict {{ 'fraud' if result.is_fraud else 'normal' }}">
+                <div class="verdict {{ 'fraud' if result.is_fraud else 'normal' }}"
+                     {% if sample %}data-actual="{{ 'fraud' if sample.is_fraud else 'normal' }}"{% endif %}
+                     {% if name == metrics.selected_model %}id="selected-verdict"{% endif %}>
                   <span>{{ model_labels.get(name, name) }}{% if name == metrics.selected_model %} <em>karar veren</em>{% endif %}</span>
-                  <strong>{{ 'Şüpheli' if result.is_fraud else 'Normal' }}</strong>
+                  <strong class="verdict-label">{{ 'Şüpheli' if result.is_fraud else 'Normal' }}</strong>
                   <span>%{{ number(result.probability, 2) }}</span>
+                  {% if sample %}
+                    <span class="outcome">{{ '✓ Doğru karar' if result.is_fraud == sample.is_fraud else '✗ Yanlış karar' }}</span>
+                  {% endif %}
                 </div>
               {% endfor %}
             </div>
@@ -64,6 +73,7 @@
       {% endif %}
 
       <section class="grid">
+        <div class="column">
         <article class="card">
           <p class="eyebrow">İŞLEM ANALİZİ</p>
           <h2>Yeni işlem kontrolü</h2>
@@ -71,8 +81,9 @@
             <form id="prediction-form" method="post" action="{{ url_for('predict') }}">
               <p class="muted">Hızlıca denemek için veri setinden gerçek bir örnek seçin ya da değerleri kendiniz girin.</p>
               <div class="form-actions">
-                <button class="secondary" type="button" data-sample="normal">Normal örnek</button>
-                <button class="secondary" type="button" data-sample="fraud">Şüpheli örnek</button>
+                {% for name, item in samples.items() %}
+                  <button class="secondary" type="button" data-sample="{{ name }}">{{ item.button }}</button>
+                {% endfor %}
               </div>
               {% macro field(feature, label, required) %}
                 <label for="field-{{ feature }}">
@@ -114,6 +125,33 @@
             </div>
           {% endif %}
         </article>
+        {% if model_ready and metrics.thresholds %}
+          {% set default = metrics.thresholds|selectattr('threshold', 'equalto', 50)|first %}
+          <article class="card" id="threshold-card">
+            <p class="eyebrow">KARAR EŞİĞİ</p>
+            <h2>Eşik değişirse ne olur?</h2>
+            <p class="muted">
+              Random Forest, olasılık bu eşiğe ulaştığında işlemi şüpheli sayar. Eşik düştükçe daha çok
+              dolandırıcılık yakalanır, yanlış alarmlar da artar.
+            </p>
+            <div class="threshold-head">
+              <label for="threshold">Eşik</label>
+              <output for="threshold">%<span data-threshold>50</span></output>
+              <button class="secondary compact" type="button" id="reset-threshold">%50'ye dön</button>
+            </div>
+            <input id="threshold" type="range" min="{{ metrics.thresholds[0].threshold }}" max="{{ metrics.thresholds[-1].threshold }}" step="5" value="50" autocomplete="off">
+            <dl class="threshold-stats" aria-live="polite">
+              <div><dt>Yakalanan dolandırıcılık</dt><dd><span id="stat-caught">{{ default.caught }}</span> / {{ default.caught + default.missed }}</dd></div>
+              <div><dt>Kaçırılan dolandırıcılık</dt><dd id="stat-missed">{{ default.missed }}</dd></div>
+              <div><dt>Yanlış alarm</dt><dd id="stat-false">{{ default.false_alarms }}</dd></div>
+            </dl>
+            <p class="muted small">
+              Sayılar {{ '{:,}'.format(metrics.test_size)|replace(',', '.') }} işlemlik test setine aittir. Bu ayar yalnızca bu sayfadaki
+              Random Forest kararını değiştirir; diğer modeller ve API %50 eşiğini kullanır.
+            </p>
+          </article>
+        {% endif %}
+        </div>
 
         <aside class="card">
           <p class="eyebrow">MODEL ÖZETİ</p>
@@ -158,14 +196,10 @@
       </section>
     </main>
     <script>
-      // Veri setinin test bölümünden alınmış gerçek işlemler.
-      const SAMPLES = {
-        normal: {"Time": 160760.0, "V1": -0.6744660646, "V2": 1.4081050197, "V3": -1.1106220536, "V4": -1.3283657784, "V5": 1.3889960325, "V6": -1.3084390671, "V7": 1.8858789027, "V8": -0.6142329663, "V9": 0.3116522125, "V10": 0.6507570036, "V11": -0.8577846615, "V12": -0.2299614458, "V13": -0.1998170048, "V14": 0.2663713263, "V15": -0.0465441685, "V16": -0.7413980897, "V17": -0.6056166441, "V18": -0.3925681879, "V19": -0.162648311, "V20": 0.3943218208, "V21": 0.0800842396, "V22": 0.8100335956, "V23": -0.2243272304, "V24": 0.7078992374, "V25": -0.1358370227, "V26": 0.0451021965, "V27": 0.5338372191, "V28": 0.2913192526, "Amount": 23.0},
-        fraud: {"Time": 57007.0, "V1": -1.2712441917, "V2": 2.4626752685, "V3": -2.8513950033, "V4": 2.3244800653, "V5": -1.3722448898, "V6": -0.9481956865, "V7": -3.0652343617, "V8": 1.1669269479, "V9": -2.2687705884, "V10": -4.8811429269, "V11": 2.2551474887, "V12": -4.6863868976, "V13": 0.6523746685, "V14": -6.174288348, "V15": 0.594379608, "V16": -4.8496923871, "V17": -6.5365207353, "V18": -3.1190938816, "V19": 1.7154944198, "V20": 0.5604780757, "V21": 0.6529410513, "V22": 0.0819309764, "V23": -0.2213478312, "V24": -0.5235821592, "V25": 0.2242281619, "V26": 0.7563345227, "V27": 0.6328004773, "V28": 0.2501870928, "Amount": 0.01},
-      };
+      const SAMPLES = {{ samples|tojson }};
       document.querySelectorAll("[data-sample]").forEach((button) => {
         button.addEventListener("click", () => {
-          const sample = SAMPLES[button.dataset.sample];
+          const sample = SAMPLES[button.dataset.sample].values;
           document.querySelectorAll("#prediction-form input").forEach((input) => {
             input.value = sample[input.name] ?? 0;
           });
@@ -176,6 +210,50 @@
           input.value = "";
         });
       });
+      const THRESHOLDS = {{ (metrics.thresholds if metrics else none)|default([], true)|tojson }};
+      const slider = document.getElementById("threshold");
+
+      function applyThreshold(threshold) {
+        const row = THRESHOLDS.find((item) => item.threshold === threshold);
+        if (!row) return;
+        slider.value = threshold;
+        document.querySelectorAll("[data-threshold]").forEach((node) => {
+          node.textContent = threshold;
+        });
+        document.getElementById("stat-caught").textContent = row.caught;
+        document.getElementById("stat-missed").textContent = row.missed;
+        document.getElementById("stat-false").textContent = row.false_alarms;
+        document.getElementById("reset-threshold").hidden = threshold === 50;
+
+        const card = document.getElementById("prediction");
+        if (!card) return;
+        const isFraud = Number(card.dataset.probability) >= threshold;
+        const paint = (node) => {
+          node.classList.toggle("fraud", isFraud);
+          node.classList.toggle("normal", !isFraud);
+        };
+        paint(card);
+        card.style.setProperty("--threshold", `${threshold}%`);
+        document.getElementById("prediction-label").textContent = isFraud ? "Şüpheli işlem" : "Normal işlem";
+        document.getElementById("explanation").textContent = isFraud
+          ? `Dolandırıcılık olasılığı %${threshold} eşiğine ulaştığı için bu işlem şüpheli olarak işaretlendi.`
+          : `Dolandırıcılık olasılığı %${threshold} eşiğinin altında kaldığı için bu işlem normal kabul edildi.`;
+
+        const verdict = document.getElementById("selected-verdict");
+        if (!verdict) return;
+        paint(verdict);
+        verdict.querySelector(".verdict-label").textContent = isFraud ? "Şüpheli" : "Normal";
+        const outcome = verdict.querySelector(".outcome");
+        if (outcome) {
+          outcome.textContent = (verdict.dataset.actual === "fraud") === isFraud ? "✓ Doğru karar" : "✗ Yanlış karar";
+        }
+      }
+
+      if (slider) {
+        slider.addEventListener("input", () => applyThreshold(Number(slider.value)));
+        document.getElementById("reset-threshold").addEventListener("click", () => applyThreshold(50));
+        applyThreshold(50);
+      }
       // Kapalı bölümdeki geçersiz bir alan gönderimi sessizce engellemesin.
       document.getElementById("advanced-fields")?.addEventListener("invalid", (event) => {
         event.currentTarget.open = true;
