@@ -58,13 +58,19 @@ def predict():
         return redirect(url_for("dashboard"))
 
     try:
-        values = {
-            key: float(value)
-            for key, value in request.form.items()
-            if key in fraud_model.feature_names and value.strip()
-        }
+        # Hazır örnek seçildiyse yalnızca adı gelir; aksi hâlde alanlar tek tek okunur.
+        sample = SAMPLES.get(request.form.get("sample", ""))
+        own_values = sample is None
+        if own_values:
+            values = {
+                key: float(value)
+                for key, value in request.form.items()
+                if key in fraud_model.feature_names and value.strip()
+            }
+            sample = next((s for s in SAMPLES.values() if s["values"] == values), None)
+        else:
+            values = sample["values"]
         result = fraud_model.predict(values)
-        sample = next((s for s in SAMPLES.values() if s["values"] == values), None)
         return render_template(
             "index.html",
             model_ready=True,
@@ -74,7 +80,8 @@ def predict():
             samples=SAMPLES,
             sample=sample,
             prediction=result,
-            submitted_values=values,
+            submitted_values=values if own_values else None,
+            own_values=own_values,
             model_path=str(fraud_model.model_path),
         )
     except (TypeError, ValueError) as error:

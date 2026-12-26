@@ -1,6 +1,7 @@
 {% macro number(value, digits) %}{{ ('%.' ~ digits ~ 'f')|format(value)|replace('.', ',') }}{% endmacro %}
 {% set model_labels = {'logistic_regression': 'Logistic Regression', 'decision_tree': 'Decision Tree', 'random_forest': 'Random Forest'} %}
 {% set metric_labels = [('accuracy', 'Accuracy'), ('precision', 'Precision'), ('recall', 'Recall'), ('f1', 'F1'), ('roc_auc', 'ROC-AUC')] %}
+{% macro icon(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 <!doctype html>
 <html lang="tr">
   <head>
@@ -11,6 +12,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body>
+    <svg width="0" height="0" class="sprite" aria-hidden="true">
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.500l9.500 16.500h-19zM12 10v4.500M12 17.300v.2"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v5.500c0 4.700-3.300 8-8 9.500-4.700-1.500-8-4.800-8-9.500V6zM8.500 12l2.500 2.500 4.500-5"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    </svg>
+    <a class="skip-link" href="#transaction">İşlem formuna geç</a>
     <main class="shell">
       <header class="hero">
         <div class="brand">
@@ -27,17 +36,21 @@
 
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-          <div class="notice {{ category }}">{{ message }}</div>
+          <div class="notice {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
         {% endfor %}
       {% endwith %}
 
       {% if prediction %}
+        {% set prediction_has_components = (submitted_values or {})|select('ne', 'Time')|select('ne', 'Amount')|list|length > 0 %}
         <section id="prediction" class="prediction {{ 'fraud' if prediction.is_fraud else 'normal' }}"
                  data-probability="{{ prediction.probability }}">
           <div class="prediction-head">
             <div>
               <p class="muted">Tahmin sonucu</p>
-              <h2 id="prediction-label">{{ prediction.label }}</h2>
+              <h2>
+                <span class="when-fraud">{{ icon('alert') }}</span><span class="when-normal">{{ icon('shield') }}</span>
+                <span id="prediction-label">{{ prediction.label }}</span>
+              </h2>
             </div>
             <div class="score-block">
               <p class="muted">Dolandırıcılık olasılığı</p>
@@ -45,7 +58,7 @@
             </div>
           </div>
           <div class="gauge" role="img" aria-label="Dolandırıcılık olasılığı yüzde {{ number(prediction.probability, 2) }}">
-            <div class="gauge-track"><div class="gauge-fill" style="width: {{ prediction.probability }}%"></div></div>
+            <div class="gauge-track"><div class="gauge-fill" style="transform: translateX({{ prediction.probability - 100 }}%)"></div></div>
             <span class="gauge-threshold">Eşik %<span data-threshold>50</span></span>
           </div>
           <p class="explanation" id="explanation">
@@ -55,6 +68,9 @@
               Dolandırıcılık olasılığı %50 eşiğinin altında kaldığı için bu işlem normal kabul edildi.
             {% endif %}
           </p>
+          {% if own_values and not prediction_has_components %}
+            <p class="caution">{{ icon('alert') }} V1–V28 alanları boş olduğu için 0 kabul edildi. Bu sonuç gerçek bir işlemi temsil etmeyebilir.</p>
+          {% endif %}
           {% if sample %}
             <p class="actual">Veri setindeki gerçek etiketi: <strong>{{ 'dolandırıcılık' if sample.is_fraud else 'normal' }}</strong></p>
           {% endif %}
@@ -72,7 +88,10 @@
                   </div>
                   <div class="verdict-bar"><div style="width: {{ result.probability }}%"></div></div>
                   {% if sample %}
-                    <span class="outcome">{{ '✓ Doğru karar' if result.is_fraud == sample.is_fraud else '✗ Yanlış karar' }}</span>
+                    <span class="outcome" data-correct="{{ 'true' if result.is_fraud == sample.is_fraud else 'false' }}">
+                      <span class="when-correct">{{ icon('check') }} Doğru karar</span>
+                      <span class="when-wrong">{{ icon('cross') }} Yanlış karar</span>
+                    </span>
                   {% endif %}
                 </div>
               {% endfor %}
@@ -82,51 +101,87 @@
       {% endif %}
 
       <section class="grid">
-        <div class="column">
-        <article class="card">
+        <article class="card" id="transaction">
           <h2>Yeni işlem kontrolü</h2>
           {% if model_ready %}
-            <form id="prediction-form" method="post" action="{{ url_for('predict') }}">
-              <p class="muted">Hızlıca denemek için veri setinden gerçek bir örnek seçin ya da değerleri kendiniz girin.</p>
-              <div class="samples">
-                {% for name, item in samples.items() %}
-                  <button class="sample" type="button" data-sample="{{ name }}" aria-pressed="{{ 'true' if sample and sample == item else 'false' }}">
-                    {{ item.button }}
-                    <small>{{ item.hint }}</small>
-                  </button>
-                {% endfor %}
-              </div>
-              {% macro field(feature, label, required) %}
-                <label for="field-{{ feature }}">
-                  <span>{{ feature }}</span>{% if label %} · {{ label }}{% endif %}
-                  <input id="field-{{ feature }}" type="number" step="any" name="{{ feature }}"
-                         value="{{ submitted_values.get(feature, '') if submitted_values else '' }}"
-                         placeholder="0"{{ ' required' if required }}>
-                </label>
-              {% endmacro %}
-              {% set main_labels = {'Time': 'ilk işlemden beri geçen saniye', 'Amount': 'işlem tutarı'} %}
-              <div class="fields main-fields">
-                {% for feature in features if feature in main_labels %}
-                  {{ field(feature, main_labels[feature], true) }}
-                {% endfor %}
-              </div>
-              <details id="advanced-fields">
-                <summary>Gelişmiş alanlar <span>V1–V28</span></summary>
-                <p class="muted">
-                  Bu alanlar, kart sahiplerinin gizliliğini korumak için PCA ile dönüştürülmüş işlem özellikleridir;
-                  tek başlarına bir anlam taşımazlar. Boş bırakılan alanlar 0 kabul edilir.
-                </p>
-                <div class="fields">
-                  {% for feature in features if feature not in main_labels %}
-                    {{ field(feature, '', false) }}
+            {% set current = 'own' if own_values else 'samples' %}
+            <div class="tabs" role="tablist" aria-label="İşlem kaynağı">
+              {% for key, label in [('samples', 'Hazır örnekler'), ('own', 'Kendi değerlerim')] %}
+                <button type="button" role="tab" id="tab-{{ key }}" aria-controls="panel-{{ key }}"
+                        aria-selected="{{ 'true' if key == current else 'false' }}" tabindex="{{ 0 if key == current else -1 }}">{{ label }}</button>
+              {% endfor %}
+            </div>
+
+            <div role="tabpanel" id="panel-samples" aria-labelledby="tab-samples"{{ ' hidden' if current != 'samples' }}>
+              <form id="sample-form" method="post" action="{{ url_for('predict') }}">
+                <fieldset>
+                  <legend class="muted">Modelin eğitimde görmediği gerçek işlemlerden birini seçin.</legend>
+                  <div class="samples">
+                    {% for name, item in samples.items() %}
+                      <label class="sample">
+                        <input type="radio" name="sample" value="{{ name }}"{{ ' checked' if (sample == item if sample and not own_values else loop.first) }}>
+                        <strong>{{ item.button }}</strong>
+                        <small>{{ item.hint }}</small>
+                        <small class="sample-facts">Tutar {{ number(item['values']['Amount'], 2) }}</small>
+                      </label>
+                    {% endfor %}
+                  </div>
+                </fieldset>
+                <div class="form-actions">
+                  <button type="submit">İşlemi değerlendir</button>
+                  <button class="secondary" type="button" id="edit-sample">Değerleri düzenle</button>
+                </div>
+              </form>
+            </div>
+
+            <div role="tabpanel" id="panel-own" aria-labelledby="tab-own"{{ ' hidden' if current != 'own' }}>
+              <form id="own-form" method="post" action="{{ url_for('predict') }}" novalidate>
+                <p class="muted">Değerleri elle girin ya da veri setinden kopyaladığınız bir satırı yapıştırın.</p>
+                <div class="error-summary" id="error-summary" role="alert" tabindex="-1" hidden></div>
+                {% macro field(feature, label) %}
+                  <div class="field">
+                    <label for="field-{{ feature }}"><span>{{ feature }}</span>{% if label %} · {{ label }}{% endif %}</label>
+                    <input id="field-{{ feature }}" type="number" step="any" name="{{ feature }}" inputmode="decimal"
+                           value="{{ submitted_values.get(feature, '') if submitted_values else '' }}"
+                           aria-describedby="error-{{ feature }}"{% if label %} required min="0"{% else %} placeholder="0"{% endif %}>
+                    <p class="field-error" id="error-{{ feature }}" hidden></p>
+                  </div>
+                {% endmacro %}
+                {% set main_labels = {'Time': 'ilk işlemden beri geçen saniye', 'Amount': 'işlem tutarı'} %}
+                <div class="fields main-fields">
+                  {% for feature in features if feature in main_labels %}
+                    {{ field(feature, main_labels[feature]) }}
                   {% endfor %}
                 </div>
-              </details>
-              <div class="form-actions">
-                <button type="submit" id="submit-form">İşlemi değerlendir</button>
-                <button class="secondary" type="button" id="clear-form">Temizle</button>
-              </div>
-            </form>
+                <details id="advanced-fields">
+                  <summary>{{ icon('chevron') }} V1–V28 alanları <span id="component-count"></span></summary>
+                  <p class="muted">
+                    Bu alanlar, kart sahiplerinin gizliliğini korumak için PCA ile dönüştürülmüş işlem özellikleridir;
+                    tek başlarına bir anlam taşımazlar. Boş bırakılan alanlar 0 kabul edilir.
+                  </p>
+                  <div class="fields">
+                    {% for feature in features if feature not in main_labels %}
+                      {{ field(feature, '') }}
+                    {% endfor %}
+                  </div>
+                </details>
+                <details id="paste-section">
+                  <summary>{{ icon('chevron') }} Veri setinden satır yapıştır</summary>
+                  <label for="paste-row" class="muted">
+                    <code>creditcard.csv</code> dosyasından bir satır kopyalayın: Time, V1–V28 ve Amount. Sondaki Class değeri varsa yok sayılır.
+                  </label>
+                  <textarea id="paste-row" rows="3" spellcheck="false" autocomplete="off" aria-describedby="paste-message"></textarea>
+                  <div class="form-actions">
+                    <button class="secondary" type="button" id="apply-row">Alanlara aktar</button>
+                  </div>
+                  <p id="paste-message" class="field-error" role="status"></p>
+                </details>
+                <div class="form-actions">
+                  <button type="submit">İşlemi değerlendir</button>
+                  <button class="secondary" type="button" id="clear-form">Temizle</button>
+                </div>
+              </form>
+            </div>
           {% else %}
             <div class="empty">
               <p><code>data/creditcard.csv</code> dosyasını ekledikten sonra modeli eğitin.</p>
@@ -136,33 +191,6 @@
             </div>
           {% endif %}
         </article>
-        {% if model_ready and metrics.thresholds %}
-          {% set default = metrics.thresholds|selectattr('threshold', 'equalto', 50)|first %}
-          <article class="card" id="threshold-card">
-            <h2>Eşik değişirse ne olur?</h2>
-            <p class="muted">
-              Random Forest, olasılık bu eşiğe ulaştığında işlemi şüpheli sayar. Eşik düştükçe daha çok
-              dolandırıcılık yakalanır, yanlış alarmlar da artar.
-            </p>
-            <div class="threshold-head">
-              <label for="threshold">Eşik</label>
-              <output for="threshold">%<span data-threshold>50</span></output>
-              <button class="secondary compact" type="button" id="reset-threshold">%50'ye dön</button>
-            </div>
-            <input id="threshold" type="range" min="{{ metrics.thresholds[0].threshold }}" max="{{ metrics.thresholds[-1].threshold }}" step="5" value="50" autocomplete="off">
-            <div class="range-ends"><span>Daha çok yakala</span><span>Daha az yanlış alarm</span></div>
-            <dl class="threshold-stats" aria-live="polite">
-              <div><dt>Yakalanan dolandırıcılık</dt><dd><span id="stat-caught">{{ default.caught }}</span> <small>/ {{ default.caught + default.missed }}</small></dd></div>
-              <div><dt>Kaçırılan dolandırıcılık</dt><dd id="stat-missed">{{ default.missed }}</dd></div>
-              <div><dt>Yanlış alarm</dt><dd id="stat-false">{{ default.false_alarms }}</dd></div>
-            </dl>
-            <p class="muted small">
-              Sayılar {{ '{:,}'.format(metrics.test_size)|replace(',', '.') }} işlemlik test setine aittir. Bu ayar yalnızca bu sayfadaki
-              Random Forest kararını değiştirir; diğer modeller ve API %50 eşiğini kullanır.
-            </p>
-          </article>
-        {% endif %}
-        </div>
 
         <aside class="card">
           <h2>Model performansı</h2>
@@ -205,43 +233,192 @@
             </div>
           {% endif %}
         </aside>
+        {% if model_ready and metrics.thresholds %}
+          {% set default = metrics.thresholds|selectattr('threshold', 'equalto', 50)|first %}
+          <article class="card wide" id="threshold-card">
+            <div>
+            <h2>Eşik değişirse ne olur?</h2>
+            <p class="muted">
+              Random Forest, olasılık bu eşiğe ulaştığında işlemi şüpheli sayar. Eşik düştükçe daha çok
+              dolandırıcılık yakalanır, yanlış alarmlar da artar.
+            </p>
+            <div class="threshold-head">
+              <label for="threshold">Eşik</label>
+              <output for="threshold">%<span data-threshold>50</span></output>
+              <button class="secondary compact" type="button" id="reset-threshold">%50'ye dön</button>
+            </div>
+            <input id="threshold" type="range" min="{{ metrics.thresholds[0].threshold }}" max="{{ metrics.thresholds[-1].threshold }}" step="5" value="50" autocomplete="off">
+            <div class="range-ends"><span>Daha çok yakala</span><span>Daha az yanlış alarm</span></div>
+            </div>
+            <div>
+            <dl class="threshold-stats" aria-live="polite">
+              <div><dt>Yakalanan</dt><dd><span id="stat-caught">{{ default.caught }}</span> <small>/ {{ default.caught + default.missed }}</small></dd></div>
+              <div><dt>Kaçırılan</dt><dd id="stat-missed">{{ default.missed }}</dd></div>
+              <div><dt>Yanlış alarm</dt><dd id="stat-false">{{ default.false_alarms }}</dd></div>
+            </dl>
+            <p class="muted small">
+              Yakalanan ve kaçırılan dolandırıcılıklar ile yanlış alarmlar {{ '{:,}'.format(metrics.test_size)|replace(',', '.') }} işlemlik test setinden sayılmıştır. Bu ayar yalnızca bu sayfadaki
+              Random Forest kararını değiştirir; diğer modeller ve API %50 eşiğini kullanır.
+            </p>
+            </div>
+          </article>
+        {% endif %}
       </section>
     </main>
     <script>
       const SAMPLES = {{ samples|tojson }};
-      function markSample(active) {
-        document.querySelectorAll("[data-sample]").forEach((button) => {
-          button.setAttribute("aria-pressed", String(button === active));
+      const FEATURES = {{ features|tojson }};
+      const tabs = [...document.querySelectorAll("[role=tab]")];
+      const ownForm = document.getElementById("own-form");
+
+      function selectTab(tab) {
+        tabs.forEach((item) => {
+          const active = item === tab;
+          item.setAttribute("aria-selected", String(active));
+          item.tabIndex = active ? 0 : -1;
+          document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
         });
       }
-      document.querySelectorAll("[data-sample]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const sample = SAMPLES[button.dataset.sample].values;
-          document.querySelectorAll("#prediction-form input").forEach((input) => {
-            input.value = sample[input.name] ?? 0;
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          const target = {
+            ArrowRight: tabs[(index + 1) % tabs.length],
+            ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
+            Home: tabs[0],
+            End: tabs[tabs.length - 1],
+          }[event.key];
+          if (!target) return;
+          event.preventDefault();
+          selectTab(target);
+          target.focus();
+        });
+      });
+
+      if (ownForm) {
+        const inputs = FEATURES.map((name) => document.getElementById(`field-${name}`));
+        const summary = document.getElementById("error-summary");
+        const pasteBox = document.getElementById("paste-row");
+        const pasteMessage = document.getElementById("paste-message");
+
+        const errorFor = (input) => {
+          if (input.validity.badInput) return `${input.name} için geçerli bir sayı girin.`;
+          if (input.validity.valueMissing) return `${input.name} değerini girin.`;
+          if (input.validity.rangeUnderflow) return `${input.name} 0 veya daha büyük olmalı.`;
+          return "";
+        };
+        const validate = (input) => {
+          const message = errorFor(input);
+          const node = document.getElementById(`error-${input.name}`);
+          node.textContent = message;
+          node.hidden = !message;
+          input.setAttribute("aria-invalid", String(Boolean(message)));
+          return message;
+        };
+        const updateCount = () => {
+          const components = inputs.filter((input) => input.name.startsWith("V"));
+          const filled = components.filter((input) => input.value !== "").length;
+          document.getElementById("component-count").textContent = `${filled}/${components.length} dolu`;
+        };
+        const fill = (values) => {
+          inputs.forEach((input) => {
+            input.value = values[input.name] ?? "";
+            input.removeAttribute("aria-invalid");
+            document.getElementById(`error-${input.name}`).hidden = true;
           });
-          markSample(button);
+          summary.hidden = true;
+          updateCount();
+        };
+        const showPasteMessage = (text, isError) => {
+          pasteMessage.textContent = text;
+          pasteMessage.classList.toggle("ok", !isError);
+        };
+
+        inputs.forEach((input) => {
+          input.addEventListener("blur", () => {
+            if (input.value !== "" || input.validity.badInput) validate(input);
+          });
+          input.addEventListener("input", () => {
+            if (input.getAttribute("aria-invalid") === "true") validate(input);
+            updateCount();
+          });
         });
-      });
-      document.getElementById("clear-form")?.addEventListener("click", () => {
-        document.querySelectorAll("#prediction-form input").forEach((input) => {
-          input.value = "";
+        ownForm.addEventListener("submit", (event) => {
+          const invalid = inputs.filter((input) => validate(input));
+          summary.hidden = invalid.length === 0;
+          if (!invalid.length) return;
+          event.preventDefault();
+          if (invalid.some((input) => input.name.startsWith("V"))) document.getElementById("advanced-fields").open = true;
+          const title = document.createElement("strong");
+          title.textContent = "Değerlendirmeden önce şunları düzeltin:";
+          const list = document.createElement("ul");
+          invalid.forEach((input) => {
+            const link = document.createElement("a");
+            link.href = `#${input.id}`;
+            link.textContent = errorFor(input);
+            link.addEventListener("click", (click) => {
+              click.preventDefault();
+              input.focus();
+            });
+            const item = document.createElement("li");
+            item.append(link);
+            list.append(item);
+          });
+          summary.replaceChildren(title, list);
+          summary.focus();
         });
-        markSample(null);
-      });
-      const form = document.getElementById("prediction-form");
-      const submitButton = document.getElementById("submit-form");
-      form?.addEventListener("input", () => markSample(null));
-      form?.addEventListener("submit", () => {
-        submitButton.disabled = true;
-        submitButton.textContent = "Değerlendiriliyor…";
+        document.getElementById("clear-form").addEventListener("click", () => {
+          fill({});
+          pasteBox.value = "";
+          showPasteMessage("", false);
+          document.getElementById("field-Time").focus();
+        });
+        document.getElementById("edit-sample").addEventListener("click", () => {
+          const name = document.querySelector("#sample-form input:checked").value;
+          fill(SAMPLES[name].values);
+          selectTab(document.getElementById("tab-own"));
+          document.getElementById("field-Time").focus();
+        });
+        document.getElementById("apply-row").addEventListener("click", () => {
+          const lines = pasteBox.value.split(/\r?\n/).filter((line) => line.trim() && !/time/i.test(line));
+          if (lines.length !== 1) {
+            showPasteMessage(lines.length ? "Tek seferde yalnızca bir satır yapıştırın." : "Önce bir satır yapıştırın.", true);
+            return;
+          }
+          // Sekme veya noktalı virgülle ayrılmış satırlarda ondalık ayırıcı virgül olabilir.
+          const separator = ["\t", ";"].find((mark) => lines[0].includes(mark)) ?? ",";
+          const cells = lines[0].split(separator).map((cell) => {
+            const text = cell.trim().replace(/^"|"$/g, "");
+            return separator === "," ? text : text.replace(",", ".");
+          });
+          if (cells.length !== FEATURES.length && cells.length !== FEATURES.length + 1) {
+            showPasteMessage(`Satırda ${cells.length} değer var; ${FEATURES.length} değer (Class ile ${FEATURES.length + 1}) olmalı.`, true);
+            return;
+          }
+          const values = cells.slice(0, FEATURES.length);
+          const wrong = values.findIndex((cell) => cell === "" || !Number.isFinite(Number(cell)));
+          if (wrong !== -1) {
+            showPasteMessage(`${FEATURES[wrong]} değeri sayı değil: “${values[wrong].slice(0, 20)}”`, true);
+            return;
+          }
+          fill(Object.fromEntries(FEATURES.map((name, index) => [name, String(Number(values[index]))])));
+          showPasteMessage(`${FEATURES.length} değer alanlara aktarıldı. Artık işlemi değerlendirebilirsiniz.`, false);
+        });
+        updateCount();
+      }
+
+      const submitButtons = document.querySelectorAll("#sample-form [type=submit], #own-form [type=submit]");
+      const setBusy = (button, busy) => {
+        button.disabled = busy;
+        button.textContent = busy ? "Değerlendiriliyor…" : "İşlemi değerlendir";
+      };
+      submitButtons.forEach((button) => {
+        button.form.addEventListener("submit", (event) => {
+          if (!event.defaultPrevented) setBusy(button, true);
+        });
       });
       // Tarayıcının geri düğmesiyle dönülünce düğme kilitli kalmasın.
-      window.addEventListener("pageshow", () => {
-        if (!submitButton) return;
-        submitButton.disabled = false;
-        submitButton.textContent = "İşlemi değerlendir";
-      });
+      window.addEventListener("pageshow", () => submitButtons.forEach((button) => setBusy(button, false)));
       const THRESHOLDS = {{ (metrics.thresholds if metrics else none)|default([], true)|tojson }};
       const slider = document.getElementById("threshold");
 
@@ -277,7 +454,7 @@
         verdict.querySelector(".verdict-label").textContent = isFraud ? "Şüpheli" : "Normal";
         const outcome = verdict.querySelector(".outcome");
         if (outcome) {
-          outcome.textContent = (verdict.dataset.actual === "fraud") === isFraud ? "✓ Doğru karar" : "✗ Yanlış karar";
+          outcome.dataset.correct = String((verdict.dataset.actual === "fraud") === isFraud);
         }
       }
 
@@ -286,10 +463,6 @@
         document.getElementById("reset-threshold").addEventListener("click", () => applyThreshold(50));
         applyThreshold(50);
       }
-      // Kapalı bölümdeki geçersiz bir alan gönderimi sessizce engellemesin.
-      document.getElementById("advanced-fields")?.addEventListener("invalid", (event) => {
-        event.currentTarget.open = true;
-      }, true);
     </script>
   </body>
 </html>

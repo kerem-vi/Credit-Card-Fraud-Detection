@@ -1,7 +1,7 @@
 {
   "normal": {
     "button": "Normal örnek",
-    "hint": "Üç model de normal diyor",
+    "hint": "Üç model de hemfikir",
     "is_fraud": false,
     "values": {
       "Time": 160760.0,
