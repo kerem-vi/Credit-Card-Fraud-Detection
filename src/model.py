@@ -189,10 +189,18 @@ class FraudModel:
         )
         probability = float(self.pipeline.predict_proba(row)[0, 1])
         is_fraud = probability >= 0.5
+        model_results: dict[str, dict[str, Any]] = {}
+        for name, pipeline in self.pipelines.items():
+            model_probability = float(pipeline.predict_proba(row)[0, 1])
+            model_results[name] = {
+                "is_fraud": model_probability >= 0.5,
+                "probability": round(model_probability * 100, 2),
+            }
         return {
             "is_fraud": is_fraud,
             "label": "Şüpheli işlem" if is_fraud else "Normal işlem",
             "probability": round(probability * 100, 2),
+            "models": model_results,
         }
 
 

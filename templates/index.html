@@ -1,3 +1,6 @@
+{% macro number(value, digits) %}{{ ('%.' ~ digits ~ 'f')|format(value)|replace('.', ',') }}{% endmacro %}
+{% set model_labels = {'logistic_regression': 'Logistic Regression', 'decision_tree': 'Decision Tree', 'random_forest': 'Random Forest'} %}
+{% set metric_labels = [('accuracy', 'Accuracy'), ('precision', 'Precision'), ('recall', 'Recall'), ('f1', 'F1'), ('roc_auc', 'ROC-AUC')] %}
 <!doctype html>
 <html lang="tr">
   <head>
@@ -27,42 +30,79 @@
 
       {% if prediction %}
         <section class="prediction {{ 'fraud' if prediction.is_fraud else 'normal' }}">
-          <div>
-            <p class="eyebrow">TAHMİN SONUCU</p>
-            <h2>{{ prediction.label }}</h2>
-            <p>Modelin dolandırıcılık olasılığı: <strong>%{{ prediction.probability }}</strong></p>
+          <div class="prediction-head">
+            <div>
+              <p class="eyebrow">TAHMİN SONUCU</p>
+              <h2>{{ prediction.label }}</h2>
+            </div>
+            <div class="score">%{{ number(prediction.probability, 2) }}</div>
           </div>
-          <div class="score">{{ prediction.probability }}%</div>
+          <div class="gauge" role="img" aria-label="Dolandırıcılık olasılığı yüzde {{ number(prediction.probability, 2) }}, eşik yüzde 50">
+            <div class="gauge-track"><div class="gauge-fill" style="width: {{ prediction.probability }}%"></div></div>
+            <span class="gauge-threshold">Eşik %50</span>
+          </div>
+          <p class="explanation">
+            {% if prediction.is_fraud %}
+              Dolandırıcılık olasılığı %50 eşiğine ulaştığı için bu işlem şüpheli olarak işaretlendi.
+            {% else %}
+              Dolandırıcılık olasılığı %50 eşiğinin altında kaldığı için bu işlem normal kabul edildi.
+            {% endif %}
+          </p>
+          {% if prediction.models|length > 1 %}
+            <h3>Üç modelin kararı</h3>
+            <div class="verdicts">
+              {% for name, result in prediction.models.items() %}
+                <div class="verdict {{ 'fraud' if result.is_fraud else 'normal' }}">
+                  <span>{{ model_labels.get(name, name) }}{% if name == metrics.selected_model %} <em>karar veren</em>{% endif %}</span>
+                  <strong>{{ 'Şüpheli' if result.is_fraud else 'Normal' }}</strong>
+                  <span>%{{ number(result.probability, 2) }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
         </section>
       {% endif %}
 
       <section class="grid">
         <article class="card">
-          <div class="card-heading">
-            <div>
-              <p class="eyebrow">İŞLEM ANALİZİ</p>
-              <h2>Yeni işlem kontrolü</h2>
-            </div>
-            <span class="muted">V1</span>
-          </div>
+          <p class="eyebrow">İŞLEM ANALİZİ</p>
+          <h2>Yeni işlem kontrolü</h2>
           {% if model_ready %}
             <form id="prediction-form" method="post" action="{{ url_for('predict') }}">
-              <div class="fields">
-                {% for feature in features %}
-                  <label for="field-{{ feature }}">
-                    {{ feature }}
-                    <input id="field-{{ feature }}" type="number" step="any" name="{{ feature }}"
-                           value="{{ submitted_values.get(feature, '') if submitted_values else '' }}"
-                           placeholder="0" required>
-                  </label>
-                {% endfor %}
-              </div>
+              <p class="muted">Hızlıca denemek için veri setinden gerçek bir örnek seçin ya da değerleri kendiniz girin.</p>
               <div class="form-actions">
-                <button type="submit">İşlemi değerlendir</button>
                 <button class="secondary" type="button" data-sample="normal">Normal örnek</button>
                 <button class="secondary" type="button" data-sample="fraud">Şüpheli örnek</button>
-                <button class="secondary" type="button" id="fill-defaults">Alanları 0 ile doldur</button>
-                <button class="secondary" type="reset">Temizle</button>
+              </div>
+              {% macro field(feature, label, required) %}
+                <label for="field-{{ feature }}">
+                  {{ label }}
+                  <input id="field-{{ feature }}" type="number" step="any" name="{{ feature }}"
+                         value="{{ submitted_values.get(feature, '') if submitted_values else '' }}"
+                         placeholder="0"{{ ' required' if required }}>
+                </label>
+              {% endmacro %}
+              {% set main_labels = {'Time': 'Time (ilk işlemden beri geçen saniye)', 'Amount': 'Amount (işlem tutarı)'} %}
+              <div class="fields main-fields">
+                {% for feature in features if feature in main_labels %}
+                  {{ field(feature, main_labels[feature], true) }}
+                {% endfor %}
+              </div>
+              <details id="advanced-fields">
+                <summary>Gelişmiş alanlar (V1–V28)</summary>
+                <p class="muted">
+                  Bu alanlar, kart sahiplerinin gizliliğini korumak için PCA ile dönüştürülmüş işlem özellikleridir;
+                  tek başlarına bir anlam taşımazlar. Boş bırakılan alanlar 0 kabul edilir.
+                </p>
+                <div class="fields">
+                  {% for feature in features if feature not in main_labels %}
+                    {{ field(feature, feature, false) }}
+                  {% endfor %}
+                </div>
+              </details>
+              <div class="form-actions">
+                <button type="submit">İşlemi değerlendir</button>
+                <button class="secondary" type="button" id="clear-form">Temizle</button>
               </div>
             </form>
           {% else %}
@@ -77,35 +117,41 @@
 
         <aside class="card">
           <p class="eyebrow">MODEL ÖZETİ</p>
-          <h2>Performans</h2>
-          {% if metrics %}
-            {% if metrics.models %}
-              <p class="muted">Tahmin modeli: {{ metrics.selected_model|replace('_', ' ')|title }}</p>
-              <div class="comparison">
-                {% for model_name, model_metrics in metrics.models.items() %}
-                  <div class="comparison-row">
-                    <strong>{{ model_name|replace('_', ' ')|title }}</strong>
-                    <span>Precision {{ model_metrics.precision }}</span>
-                    <span>Recall {{ model_metrics.recall }}</span>
-                    <span>F1 {{ model_metrics.f1 }}</span>
-                    <span>ROC-AUC {{ model_metrics.roc_auc }}</span>
-                  </div>
+          <h2>Model performansı</h2>
+          {% if metrics and metrics.models %}
+            <table class="performance">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="visually-hidden">Metrik</span></th>
+                  {% for name in metrics.models %}
+                    <th scope="col" class="{{ 'selected' if name == metrics.selected_model }}">{{ model_labels.get(name, name) }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for key, label in metric_labels %}
+                  {% set best = metrics.models.values()|map(attribute=key)|max %}
+                  <tr>
+                    <th scope="row">{{ label }}</th>
+                    {% for name, values in metrics.models.items() %}
+                      <td class="{{ 'selected' if name == metrics.selected_model }} {{ 'best' if values[key] == best }}">{{ number(values[key], 4) }}</td>
+                    {% endfor %}
+                  </tr>
                 {% endfor %}
-              </div>
-            {% endif %}
-            <div class="metrics">
-              {% for key, value in metrics.items() if key not in ['test_size', 'models', 'selected_model'] %}
-                <div><span>{{ key|replace('_', ' ')|title }}</span><strong>{{ value }}</strong></div>
-              {% endfor %}
-            </div>
-            <p class="muted">Test örneği: {{ metrics.test_size }}</p>
+              </tbody>
+            </table>
+            <p class="muted small">
+              Karar veren model: {{ model_labels.get(metrics.selected_model, metrics.selected_model) }}.
+              Her satırdaki en iyi değer kalın yazılmıştır. Ölçümler {{ '{:,}'.format(metrics.test_size)|replace(',', '.') }} test işlemi üzerindedir.
+            </p>
           {% else %}
             <p class="muted">Metrikleri görmek için modeli eğitin.</p>
           {% endif %}
           {% if class_distribution %}
+            <h3>Veri seti</h3>
             <div class="distribution">
-              <div><span>Normal</span><strong>{{ class_distribution.normal }}</strong></div>
-              <div><span>Fraud</span><strong>{{ class_distribution.fraud }}</strong></div>
+              <div><span>Normal işlem</span><strong>{{ '{:,}'.format(class_distribution.normal)|replace(',', '.') }}</strong></div>
+              <div><span>Dolandırıcılık</span><strong>{{ class_distribution.fraud }}</strong></div>
             </div>
           {% endif %}
         </aside>
@@ -125,11 +171,15 @@
           });
         });
       });
-      document.getElementById("fill-defaults")?.addEventListener("click", () => {
+      document.getElementById("clear-form")?.addEventListener("click", () => {
         document.querySelectorAll("#prediction-form input").forEach((input) => {
-          input.value = "0";
+          input.value = "";
         });
       });
+      // Kapalı bölümdeki geçersiz bir alan gönderimi sessizce engellemesin.
+      document.getElementById("advanced-fields")?.addEventListener("invalid", (event) => {
+        event.currentTarget.open = true;
+      }, true);
     </script>
   </body>
 </html>
