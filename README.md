@@ -172,7 +172,7 @@ Projenin IEEE formatında hazırlanan makalesi: [Makaleyi okuyun (PDF)](rapor/ma
 
 [📄 Uygulama İşleyişi (PDF)](Uygulamaİsleyisi.pdf)
 
-* Bu akış şeması, sistemin çalışma anındaki anlık karar mekanizmasını özetlemektedir. Kullanıcıdan alınan işlem bilgileri analiz edilerek dolandırıcılık olasılığı hesaplanmaktadır. İşlem normal ise onaylanmakta, şüpheli olarak tespit edildiğinde ise otomatik bildirim gönderilerek engelleme mekanizması devreye girmektedir.
+* Bu akış şeması, sistemin çalışma anındaki anlık karar mekanizmasını özetlemektedir. Kullanıcıdan alınan işlem bilgileri analiz edilerek dolandırıcılık olasılığı hesaplanmaktadır. Olasılık %50 veya üzerindeyse işlem şüpheli, altındaysa normal olarak etiketlenmekte; sonuç ve hesaplanan olasılık kullanıcıya ekranda gösterilmektedir.
 
 ---
 
