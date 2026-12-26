@@ -164,9 +164,9 @@ Bir işlemin değerlendirilme süreci Şekil~\ref{fig:activity}'te verilmiştir.
 \end{figure}
 
 \subsection{Gerçekleştirim ve Dağıtım}
-Uygulama Python 3.11 ve Flask ile geliştirilmiş, Docker imajı hâline getirilerek Render platformunda yayımlanmıştır \cite{uygulama}. Kaynak kod GitHub üzerinde açık olarak paylaşılmaktadır \cite{repo}. Yayımlanan servis, ana dala yapılan her gönderimde GitHub Actions üzerinde çalışan Postman koleksiyonuyla otomatik olarak sınanmaktadır. 
+Uygulama Python 3.11 ve Flask ile geliştirilmiş, Docker imajı hâline getirilerek Render platformunda yayımlanmıştır \cite{uygulama}. Kaynak kod GitHub üzerinde açık olarak paylaşılmaktadır \cite{repo}. Kod ve yayımlanan servis, GitHub Actions üzerinde çalışan testlerle otomatik olarak sınanmaktadır; test sonuçları Bölüm~\ref{sec:testler}'de verilmiştir. 
 
-Kullanıcı arayüzde test setinden alınmış hazır örneklerden birini seçebilir, işlem değerlerini elle girebilir veya veri setinden kopyaladığı bir satırı forma aktarabilir. Arayüzün sonuç bölümü Şekil~\ref{fig:arayuz}'te gösterilmiştir. Bu bölümde nihai karar, dolandırıcılık olasılığı, karar eşiği ve üç modelin kararı birlikte yer alır. Şekildeki işlem, test setinden alınan gerçek bir normal işlemdir; Logistic Regression bu işlem için yanlış alarm üretirken diğer iki model doğru karar vermiştir. Arayüzdeki eşik ayarı yalnızca görüntülenen Random Forest kararını etkiler, API 0,5 eşiğini kullanır.
+Kullanıcı arayüzde test setinden alınmış hazır örneklerden birini seçebilir, işlem değerlerini elle girebilir veya veri setinden kopyaladığı bir satırı forma aktarabilir. Arayüzün sonuç bölümü Şekil~\ref{fig:arayuz}'te gösterilmiştir. Bu bölümde nihai karar, dolandırıcılık olasılığı, karar eşiği ve üç modelin kararı birlikte yer alır. Şekildeki işlem, test setinden alınan gerçek bir normal işlemdir; Logistic Regression bu işlem için yanlış alarm üretirken diğer iki model doğru karar vermiştir. Diğer ekranlar Şekil~\ref{fig:ekranlar}'te verilmiştir: (a) veri setinden aktarılan bir satırla doldurulan işlem formu, (b) şüpheli bulunan gerçek bir dolandırıcılık işlemi ve (c) karar eşiği ayarı. Arayüzdeki eşik ayarı yalnızca görüntülenen Random Forest kararını etkiler, API 0,5 eşiğini kullanır.
 
 \begin{figure}[!t]
 \centering
@@ -174,7 +174,20 @@ Kullanıcı arayüzde test setinden alınmış hazır örneklerden birini seçeb
 \caption{FraudGuard web arayüzünde modellerin farklı karar verdiği bir işlem}\label{fig:arayuz}
 \end{figure}
 
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[c]{.40\textwidth}\centering
+\includegraphics[width=\linewidth]{sekiller/arayuz-form.png}\\[2pt]{\footnotesize (a)}
+\end{minipage}\hfill
+\begin{minipage}[c]{.56\textwidth}\centering
+\includegraphics[width=\linewidth]{sekiller/arayuz-supheli.png}\\[2pt]{\footnotesize (b)}\\[6pt]
+\includegraphics[width=\linewidth]{sekiller/arayuz-esik.png}\\[2pt]{\footnotesize (c)}
+\end{minipage}
+\caption{Uygulama ekranları: (a) işlem formu, (b) şüpheli bulunan bir işlem, (c) karar eşiği ayarı}\label{fig:ekranlar}
+\end{figure*}
+
 \section{BULGULAR}\label{sec:bulgular}
+\subsection{Model Başarımları}
 Modellerin 56.962 işlemlik test setindeki başarımları Tablo~\ref{tab:sonuc}'te, karşılaştırmalı grafik Şekil~\ref{fig:grafik}'te sunulmuştur.
 
 \begin{table}[!t]
@@ -236,6 +249,7 @@ Random Forest & Ağırlık & 0,9610 & 0,7551 & 0,8457 \\
 \end{tabular}
 \end{table}
 
+\subsection{Karar Eşiğinin Etkisi}
 Karar eşiğinin Random Forest sonuçlarına etkisi Tablo~\ref{tab:esik}'te özetlenmiştir. Eşik 0,25'e düşürüldüğünde yakalanan dolandırıcılık sayısı 81'den 88'e, yanlış alarm sayısı ise 12'den 45'e çıkmaktadır. Eşik 0,75'e yükseltildiğinde yanlış alarm sayısı 4'e inmekte, ancak 23 dolandırıcılık kaçırılmaktadır.
 
 \begin{table}[!t]
@@ -252,6 +266,30 @@ Karar eşiğinin Random Forest sonuçlarına etkisi Tablo~\ref{tab:esik}'te öze
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Yazılım Testleri}\label{sec:testler}
+Yazılımın doğruluğu üç araçla sınanmıştır. Python kodu pytest ile, yayımlanan servisin API yanıtları ve web formu Postman koleksiyonuyla, API yanıtları ayrıca Java (JUnit ve REST Assured) ile test edilmiştir. Tablo~\ref{tab:test}'te görüldüğü üzere testlerin tamamı başarıyla sonuçlanmıştır. Postman sonuçları yayımlanan servisten, Java sonuçları uygulamanın yerel ortamda çalıştırılan aynı sürümünden alınmıştır.
+
+\begin{table}[!t]
+\tblcap{Yazılım testlerinin sonuçları}\label{tab:test}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Araç} & \textbf{Kapsam} & \textbf{Test} & \textbf{Başarılı} \\
+\midrule
+pytest & Sayfa, form ve API & 17 & 17 \\
+pytest & Model ve eğitim süreci & 12 & 12 \\
+pytest & Metrik ve veri tutarlılığı & 6 & 6 \\
+Postman & Yayımlanan servis (6 istek) & 12 & 12 \\
+Java & API yanıtları & 5 & 5 \\
+\midrule
+Toplam & & 52 & 52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Model testleri, SMOTE ve ölçekleme adımlarının yalnızca eğitim verisini gördüğünü ve tahmin sırasında yapay örnek üretilmediğini doğrulamaktadır. Böylece test verisinden eğitime bilgi sızmadığı otomatik olarak denetlenmektedir. API testlerinde ise gerçek bir dolandırıcılık işleminin şüpheli, gerçek bir normal işlemin normal olarak sınıflandırıldığı ve geçersiz verinin 400 hatasıyla reddedildiği gösterilmiştir.
 
 \section{TARTIŞMA}\label{sec:tartisma}
 Bulgular, Accuracy metriğinin tek başına yeterli olmadığını göstermektedir. Üç modelin Accuracy değerleri 0,97'nin üzerindeyken F1 değerleri 0,1088 ile 0,8482 arasında değişmektedir. Benzer biçimde Logistic Regression en yüksek ROC-AUC değerine sahip olmasına rağmen ürettiği uyarıların yaklaşık \%94'ü yanlış alarmdır. Bu durum, dengesiz veride ROC tabanlı değerlendirmenin yanıltıcı olabileceğine ilişkin bulgularla \cite{saito2015} uyumludur.
