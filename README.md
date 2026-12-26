@@ -77,7 +77,7 @@ Bu projenin amacı, gerçekleştirilen bir finansal işlemin şüpheli olup olma
 |:---|:---:|:---:|:---:|:---:|:---:|
 | Logistic Regression | %97,55 | %6,10 | **%91,84** | %11,44 | **%97,21** |
 | Decision Tree | %99,36 | %18,29 | %78,57 | %29,67 | %89,17 |
-| 🏆 **Random Forest** | **%99,95** | **%96,10** | %75,51 | **%84,57** | %95,78 |
+| **Random Forest** | **%99,95** | **%96,10** | %75,51 | **%84,57** | %95,78 |
 
 * 🏆 **Random Forest**, en yüksek F1-Score ve Precision değerlerine sahiptir ve uygulamada kullanılan modeldir. Şüpheli dediği işlemlerin %96,10'u gerçekten dolandırıcılıktır.
 
